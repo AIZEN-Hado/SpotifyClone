@@ -67,18 +67,27 @@ export default function Songs() {
   };
 
   return (
-    <View className="flex-1 bg-[#121212] pt-14">
-      <Text className="px-5 text-2xl font-bold text-white">Moderate Songs</Text>
+    <View className="flex-1 bg-[#121212]">
+      <View className="px-5 pt-14">
+        <Text className="text-sm font-medium text-[#B3B3B3]">Admin</Text>
+        <Text className="text-2xl font-bold text-white">Moderate Songs</Text>
+      </View>
 
-      {/* Tabs */}
+      {/* Filter Chips */}
       <View className="mt-4 flex-row px-5">
         {TABS.map((t) => (
           <Pressable
             key={t.value}
             onPress={() => setTab(t.value)}
-            className={`mr-2 rounded-full px-4 py-2 ${tab === t.value ? "bg-[#1DB954]" : "bg-[#282828]"}`}
+            className="mr-2 rounded-full px-5 py-2"
+            style={{
+              backgroundColor: tab === t.value ? "#FFFFFF" : "#282828",
+            }}
           >
-            <Text className={`text-sm font-medium ${tab === t.value ? "text-white" : "text-[#B3B3B3]"}`}>
+            <Text
+              className="text-sm font-semibold"
+              style={{ color: tab === t.value ? "#000000" : "#B3B3B3" }}
+            >
               {t.label}
             </Text>
           </Pressable>
@@ -93,46 +102,87 @@ export default function Songs() {
         <FlatList
           data={songs}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: 40 }}
+          contentContainerStyle={{
+            paddingHorizontal: 12,
+            paddingTop: 16,
+            paddingBottom: 140,
+          }}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1DB954" />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor="#1DB954"
+            />
           }
           ListEmptyComponent={
-            <Text className="mt-20 text-center text-[#B3B3B3]">
-              {error ? "Something went wrong. Pull to retry." : `No ${tab} songs`}
-            </Text>
+            <View className="mt-20 items-center">
+              <Ionicons
+                name={
+                  tab === "pending"
+                    ? "time-outline"
+                    : tab === "approved"
+                      ? "checkmark-circle-outline"
+                      : "close-circle-outline"
+                }
+                size={48}
+                color="#535353"
+              />
+              <Text className="mt-4 text-[#B3B3B3]">
+                {error
+                  ? "Something went wrong. Pull to retry."
+                  : `No ${tab} songs`}
+              </Text>
+            </View>
           }
           renderItem={({ item }) => (
-            <View className="mb-2 flex-row items-center rounded-xl bg-[#1E1E1E] p-3">
-              {item.coverUrl ? (
-                <Image source={{ uri: item.coverUrl }} className="h-14 w-14 rounded-lg" />
-              ) : (
-                <View className="h-14 w-14 items-center justify-center rounded-lg bg-[#333]">
-                  <Ionicons name="musical-note" size={24} color="#B3B3B3" />
+            <View className="mb-2 rounded-xl bg-[#1E1E1E] p-3">
+              <View className="flex-row items-center">
+                {item.coverUrl ? (
+                  <Image
+                    source={{ uri: item.coverUrl }}
+                    className="h-12 w-12 rounded-lg"
+                  />
+                ) : (
+                  <View className="h-12 w-12 items-center justify-center rounded-lg bg-[#282828]">
+                    <Ionicons name="musical-note" size={20} color="#B3B3B3" />
+                  </View>
+                )}
+                <View className="ml-3 flex-1">
+                  <Text
+                    className="text-base font-semibold text-white"
+                    numberOfLines={1}
+                  >
+                    {item.title}
+                  </Text>
+                  <Text
+                    className="text-xs text-[#727272]"
+                    numberOfLines={1}
+                  >
+                    {item.artistName}
+                  </Text>
                 </View>
-              )}
-              <View className="ml-3 flex-1">
-                <Text className="text-base font-semibold text-white" numberOfLines={1}>
-                  {item.title}
-                </Text>
-                <Text className="text-xs text-[#B3B3B3]" numberOfLines={1}>
-                  by {item.artistName}
-                </Text>
               </View>
 
               {tab === "pending" && (
-                <View className="flex-row gap-2">
+                <View className="mt-3 flex-row gap-2">
                   <Pressable
                     onPress={() => handleAction(item, "approved")}
-                    className="h-9 w-9 items-center justify-center rounded-full bg-[#1DB954]"
+                    className="flex-1 flex-row items-center justify-center rounded-full bg-[#1DB954] py-2.5"
                   >
-                    <Ionicons name="checkmark" size={18} color="#FFF" />
+                    <Ionicons name="checkmark" size={16} color="#000" />
+                    <Text className="ml-1 text-sm font-bold text-black">
+                      Approve
+                    </Text>
                   </Pressable>
                   <Pressable
                     onPress={() => handleAction(item, "rejected")}
-                    className="h-9 w-9 items-center justify-center rounded-full bg-[#FF4444]"
+                    className="flex-1 flex-row items-center justify-center rounded-full py-2.5"
+                    style={{ backgroundColor: "rgba(255,68,68,0.15)" }}
                   >
-                    <Ionicons name="close" size={18} color="#FFF" />
+                    <Ionicons name="close" size={16} color="#FF4444" />
+                    <Text className="ml-1 text-sm font-bold text-[#FF4444]">
+                      Reject
+                    </Text>
                   </Pressable>
                 </View>
               )}

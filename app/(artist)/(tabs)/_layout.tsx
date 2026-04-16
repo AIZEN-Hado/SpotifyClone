@@ -11,40 +11,62 @@ export default function ArtistLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarStyle: { backgroundColor: "#121212", borderTopColor: "#333" },
-            tabBarActiveTintColor: "#1DB954",
+            tabBarStyle: {
+              backgroundColor: "#121212",
+              borderTopWidth: 0,
+              elevation: 0,
+              height: 60,
+              paddingBottom: 8,
+              paddingTop: 8,
+            },
+            tabBarActiveTintColor: "#FFFFFF",
             tabBarInactiveTintColor: "#B3B3B3",
+            tabBarLabelStyle: { fontSize: 10, fontWeight: "600" },
           }}
         >
-        <Tabs.Screen
-          name="index"
-          options={{
-            title: "My Songs",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="musical-notes" size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="upload"
-          options={{
-            title: "Upload",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="cloud-upload" size={size} color={color} />
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="profile"
-          options={{
-            title: "Profile",
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="person" size={size} color={color} />
-            ),
-          }}
-        />
-      </Tabs>
-        <MiniPlayer />
+          <Tabs.Screen
+            name="index"
+            options={{
+              title: "My Songs",
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "musical-notes" : "musical-notes-outline"}
+                  size={24}
+                  color={color}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="upload"
+            options={{
+              title: "Upload",
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "cloud-upload" : "cloud-upload-outline"}
+                  size={24}
+                  color={color}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="profile"
+            options={{
+              title: "Profile",
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "person" : "person-outline"}
+                  size={24}
+                  color={color}
+                />
+              ),
+            }}
+          />
+        </Tabs>
+        <View style={{ position: "absolute", bottom: 60, left: 0, right: 0 }}>
+          <MiniPlayer />
+        </View>
       </View>
     </RoleGuard>
   );

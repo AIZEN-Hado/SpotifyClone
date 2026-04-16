@@ -8,17 +8,25 @@ export const favoritesRef = firestore().collection<Favorite>("favorites");
 export async function getApprovedSongs(): Promise<Song[]> {
   const snap = await songsRef
     .where("status", "==", "approved")
-    .orderBy("createdAt", "desc")
     .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  const songs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  return songs.sort((a, b) => {
+    const ta = a.createdAt?.toMillis?.() ?? 0;
+    const tb = b.createdAt?.toMillis?.() ?? 0;
+    return tb - ta;
+  });
 }
 
 export async function getUserFavorites(userId: string): Promise<Favorite[]> {
   const snap = await favoritesRef
     .where("userId", "==", userId)
-    .orderBy("createdAt", "desc")
     .get();
-  return snap.docs.map((d) => ({ ...d.data() }) as Favorite);
+  const favs = snap.docs.map((d) => ({ ...d.data() }) as Favorite);
+  return favs.sort((a, b) => {
+    const ta = (a as any).createdAt?.toMillis?.() ?? 0;
+    const tb = (b as any).createdAt?.toMillis?.() ?? 0;
+    return tb - ta;
+  });
 }
 
 export async function toggleFavorite(
@@ -59,9 +67,13 @@ export async function getSongsByIds(ids: string[]): Promise<Song[]> {
 export async function getArtistSongs(artistId: string): Promise<Song[]> {
   const snap = await songsRef
     .where("artistId", "==", artistId)
-    .orderBy("createdAt", "desc")
     .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  const songs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  return songs.sort((a, b) => {
+    const ta = a.createdAt?.toMillis?.() ?? 0;
+    const tb = b.createdAt?.toMillis?.() ?? 0;
+    return tb - ta;
+  });
 }
 
 export async function createSong(
@@ -81,9 +93,13 @@ export async function getAllSongsByStatus(
 ): Promise<Song[]> {
   const snap = await songsRef
     .where("status", "==", status)
-    .orderBy("createdAt", "desc")
     .get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  const songs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  return songs.sort((a, b) => {
+    const ta = a.createdAt?.toMillis?.() ?? 0;
+    const tb = b.createdAt?.toMillis?.() ?? 0;
+    return tb - ta;
+  });
 }
 
 export async function updateSongStatus(
@@ -94,8 +110,13 @@ export async function updateSongStatus(
 }
 
 export async function getAllUsers(): Promise<User[]> {
-  const snap = await usersRef.orderBy("createdAt", "desc").get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User);
+  const snap = await usersRef.get();
+  const users = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User);
+  return users.sort((a, b) => {
+    const ta = (a.createdAt as any)?.toMillis?.() ?? 0;
+    const tb = (b.createdAt as any)?.toMillis?.() ?? 0;
+    return tb - ta;
+  });
 }
 
 export async function updateUserRole(

@@ -2,10 +2,12 @@ import { SongCard } from "@/components/songs/song-card";
 import { useAuth } from "@/contexts/auth-context";
 import { getApprovedSongs, getUserFavorites } from "@/lib/firestore";
 import type { Song } from "@/types";
+import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
     FlatList,
+    Image,
     RefreshControl,
     Text,
     View,
@@ -61,29 +63,65 @@ export default function Home() {
   }
 
   return (
-    <View className="flex-1 bg-[#121212] pt-14">
-      <Text className="px-5 text-2xl font-bold text-white">
-        Good {getGreeting()} 👋
-      </Text>
-
+    <View className="flex-1 bg-[#121212]">
       <FlatList
         data={songs}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 140 }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1DB954" />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#1DB954"
+          />
+        }
+        ListHeaderComponent={
+          <View className="px-5 pb-4 pt-14">
+            <View className="flex-row items-center justify-between">
+              <View>
+                <Text className="text-sm font-medium text-[#B3B3B3]">
+                  {getGreeting()}
+                </Text>
+                <Text className="text-2xl font-bold text-white">
+                  {user?.name?.split(" ")[0] ?? "there"}
+                </Text>
+              </View>
+              {user?.photoUrl ? (
+                <Image
+                  source={{ uri: user.photoUrl }}
+                  className="h-9 w-9 rounded-full"
+                />
+              ) : (
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-[#535353]">
+                  <Ionicons name="person" size={16} color="#B3B3B3" />
+                </View>
+              )}
+            </View>
+            {songs.length > 0 && (
+              <Text className="mt-6 text-lg font-bold text-white">
+                All Songs
+              </Text>
+            )}
+          </View>
         }
         ListEmptyComponent={
-          <Text className="mt-20 text-center text-[#B3B3B3]">
-            {error ? "Something went wrong. Pull to retry." : "No songs yet. Check back later!"}
-          </Text>
+          <View className="mt-20 items-center px-10">
+            <Ionicons name="musical-notes-outline" size={64} color="#535353" />
+            <Text className="mt-4 text-center text-base text-[#B3B3B3]">
+              {error
+                ? "Couldn't load songs. Pull to retry."
+                : "No songs available yet.\nCheck back soon!"}
+            </Text>
+          </View>
         }
         renderItem={({ item }) => (
-          <SongCard
-            song={item}
-            isFavorite={favIds.has(item.id)}
-            onFavoriteToggle={handleFavoriteToggle}
-          />
+          <View className="px-3">
+            <SongCard
+              song={item}
+              isFavorite={favIds.has(item.id)}
+              onFavoriteToggle={handleFavoriteToggle}
+            />
+          </View>
         )}
       />
     </View>
@@ -92,7 +130,7 @@ export default function Home() {
 
 function getGreeting(): string {
   const h = new Date().getHours();
-  if (h < 12) return "morning";
-  if (h < 18) return "afternoon";
-  return "evening";
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
 }

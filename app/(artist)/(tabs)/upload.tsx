@@ -9,10 +9,13 @@ import {
     ActivityIndicator,
     Alert,
     Image,
+    KeyboardAvoidingView,
+    Platform,
     Pressable,
     ScrollView,
     Text,
-    TextInput
+    TextInput,
+    View,
 } from "react-native";
 
 export default function Upload() {
@@ -55,7 +58,6 @@ export default function Upload() {
   };
 
   const handleUpload = async () => {
-    console.log('[Upload] handleUpload called. user:', !!user, 'title:', title, 'audioUri:', !!audioUri);
     if (!user || !title.trim() || !audioUri) {
       Alert.alert("Missing fields", "Please add a title and audio file.");
       return;
@@ -65,24 +67,19 @@ export default function Upload() {
       setUploading(true);
       const ts = Date.now();
 
-      console.log('[Upload] Starting audio upload...');
       const audioUrl = await uploadFile(
         `songs/${user.id}/${ts}_audio`,
         audioUri
       );
-      console.log('[Upload] Audio uploaded');
 
       let coverUrl = "";
       if (coverUri) {
-        console.log('[Upload] Starting cover upload...');
         coverUrl = await uploadFile(
           `covers/${user.id}/${ts}_cover`,
           coverUri
         );
-        console.log('[Upload] Cover uploaded');
       }
 
-      console.log('[Upload] Creating song doc...');
       await createSong({
         title: title.trim(),
         artistId: user.id,
@@ -92,15 +89,13 @@ export default function Upload() {
         duration: 0,
         status: "pending",
       });
-      console.log('[Upload] Song created!');
 
-      Alert.alert("Success!", "Your song has been submitted for review.");
+      Alert.alert("Uploaded!", "Your song has been submitted for review.");
       setTitle("");
       setAudioUri(null);
       setAudioName(null);
       setCoverUri(null);
     } catch (error: any) {
-      console.log('[Upload] Error:', error.code, error.message);
       Alert.alert("Upload failed", error.message);
     } finally {
       setUploading(false);
@@ -108,68 +103,112 @@ export default function Upload() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-[#121212] px-6 pt-14">
-      <Text className="text-2xl font-bold text-white">Upload Song</Text>
-
-      {/* Title */}
-      <Text className="mt-6 text-sm font-medium text-[#B3B3B3]">
-        Song Title
-      </Text>
-      <TextInput
-        value={title}
-        onChangeText={setTitle}
-        placeholder="Enter song title"
-        placeholderTextColor="#727272"
-        className="mt-2 rounded-xl border border-[#333] bg-[#1E1E1E] px-4 py-3 text-base text-white"
-      />
-
-      {/* Audio */}
-      <Text className="mt-6 text-sm font-medium text-[#B3B3B3]">
-        Audio File
-      </Text>
-      <Pressable
-        onPress={pickAudio}
-        className="mt-2 flex-row items-center rounded-xl border border-dashed border-[#333] bg-[#1E1E1E] px-4 py-4"
+    <KeyboardAvoidingView
+      className="flex-1 bg-[#121212]"
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingBottom: 140 }}
+        keyboardShouldPersistTaps="handled"
       >
-        <Ionicons name="musical-note" size={24} color="#B3B3B3" />
-        <Text className="ml-3 flex-1 text-sm text-[#B3B3B3]" numberOfLines={1}>
-          {audioName ?? "Tap to select audio file"}
-        </Text>
-        {audioUri && <Ionicons name="checkmark-circle" size={20} color="#1DB954" />}
-      </Pressable>
-
-      {/* Cover Image */}
-      <Text className="mt-6 text-sm font-medium text-[#B3B3B3]">
-        Cover Image (optional)
-      </Text>
-      <Pressable
-        onPress={pickCover}
-        className="mt-2 h-40 w-40 items-center justify-center self-center overflow-hidden rounded-2xl border border-dashed border-[#333] bg-[#1E1E1E]"
-      >
-        {coverUri ? (
-          <Image source={{ uri: coverUri }} className="h-full w-full" />
-        ) : (
-          <>
-            <Ionicons name="image-outline" size={32} color="#B3B3B3" />
-            <Text className="mt-2 text-xs text-[#727272]">Tap to add</Text>
-          </>
-        )}
-      </Pressable>
-
-      {/* Submit */}
-      <Pressable
-        onPress={handleUpload}
-        disabled={uploading}
-        className="mb-10 mt-8 w-full items-center rounded-full bg-[#1DB954] py-4"
-      >
-        {uploading ? (
-          <ActivityIndicator color="#FFF" />
-        ) : (
-          <Text className="text-base font-bold text-white">
-            Submit for Review
+        <View className="px-5 pt-14">
+          <Text className="text-2xl font-bold text-white">Upload Song</Text>
+          <Text className="mt-1 text-sm text-[#B3B3B3]">
+            Share your music with the world
           </Text>
-        )}
-      </Pressable>
-    </ScrollView>
+        </View>
+
+        <View className="mt-8 px-5">
+          {/* Cover Image Picker */}
+          <Pressable
+            onPress={pickCover}
+            className="mb-8 h-48 w-48 items-center justify-center self-center overflow-hidden rounded-2xl"
+            style={{ backgroundColor: "#1E1E1E" }}
+          >
+            {coverUri ? (
+              <Image source={{ uri: coverUri }} className="h-full w-full" />
+            ) : (
+              <View className="items-center">
+                <Ionicons name="image-outline" size={40} color="#535353" />
+                <Text className="mt-2 text-xs text-[#535353]">
+                  Add Cover Art
+                </Text>
+              </View>
+            )}
+          </Pressable>
+
+          {/* Song Title */}
+          <Text className="text-xs font-bold uppercase tracking-widest text-[#727272]">
+            Song Title
+          </Text>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Give your song a name"
+            placeholderTextColor="#535353"
+            className="mt-2 border-b border-[#333] pb-3 text-lg text-white"
+          />
+
+          {/* Audio File Picker */}
+          <Text className="mt-8 text-xs font-bold uppercase tracking-widest text-[#727272]">
+            Audio File
+          </Text>
+          <Pressable
+            onPress={pickAudio}
+            className="mt-3 flex-row items-center rounded-xl bg-[#1E1E1E] p-4"
+          >
+            <View
+              className="h-10 w-10 items-center justify-center rounded-lg"
+              style={{
+                backgroundColor: audioUri
+                  ? "rgba(29,185,84,0.15)"
+                  : "rgba(255,255,255,0.07)",
+              }}
+            >
+              <Ionicons
+                name={audioUri ? "checkmark-circle" : "musical-note"}
+                size={20}
+                color={audioUri ? "#1DB954" : "#B3B3B3"}
+              />
+            </View>
+            <View className="ml-3 flex-1">
+              <Text className="text-sm text-white" numberOfLines={1}>
+                {audioName ?? "Select an audio file"}
+              </Text>
+              <Text className="text-xs text-[#535353]">
+                MP3, WAV, M4A, etc.
+              </Text>
+            </View>
+            <Ionicons name="folder-open-outline" size={20} color="#B3B3B3" />
+          </Pressable>
+
+          {/* Upload Button */}
+          <Pressable
+            onPress={handleUpload}
+            disabled={uploading || !title.trim() || !audioUri}
+            className="mt-10 w-full items-center rounded-full py-4"
+            style={{
+              backgroundColor:
+                !title.trim() || !audioUri ? "#535353" : "#1DB954",
+              opacity: uploading ? 0.7 : 1,
+            }}
+          >
+            {uploading ? (
+              <View className="flex-row items-center">
+                <ActivityIndicator color="#000" size="small" />
+                <Text className="ml-2 text-base font-bold text-black">
+                  Uploading...
+                </Text>
+              </View>
+            ) : (
+              <Text className="text-base font-bold text-black">
+                Submit for Review
+              </Text>
+            )}
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

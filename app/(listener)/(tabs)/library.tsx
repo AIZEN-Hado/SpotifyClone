@@ -2,6 +2,7 @@ import { SongCard } from "@/components/songs/song-card";
 import { useAuth } from "@/contexts/auth-context";
 import { getSongsByIds, getUserFavorites } from "@/lib/firestore";
 import type { Song } from "@/types";
+import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
@@ -64,27 +65,60 @@ export default function Library() {
   }
 
   return (
-    <View className="flex-1 bg-[#121212] pt-14">
-      <Text className="px-5 text-2xl font-bold text-white">Your Library</Text>
-
+    <View className="flex-1 bg-[#121212]">
       <FlatList
         data={songs}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 140 }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1DB954" />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#1DB954"
+          />
+        }
+        ListHeaderComponent={
+          <View className="px-5 pb-2 pt-14">
+            <Text className="text-2xl font-bold text-white">Your Library</Text>
+            {songs.length > 0 && (
+              <View className="mt-4 flex-row items-center rounded-lg bg-[#1E1E1E] p-4">
+                <View
+                  className="h-12 w-12 items-center justify-center rounded"
+                  style={{ backgroundColor: "#450AF5" }}
+                >
+                  <Ionicons name="heart" size={24} color="#FFFFFF" />
+                </View>
+                <View className="ml-3">
+                  <Text className="text-base font-bold text-white">
+                    Liked Songs
+                  </Text>
+                  <Text className="text-sm text-[#B3B3B3]">
+                    {songs.length} song{songs.length !== 1 ? "s" : ""}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
         }
         ListEmptyComponent={
-          <Text className="mt-20 text-center text-[#B3B3B3]">
-            {error ? "Something went wrong. Pull to retry." : "No favorites yet. Tap ♡ on a song to save it!"}
-          </Text>
+          <View className="mt-20 items-center px-10">
+            <Ionicons name="heart-outline" size={64} color="#535353" />
+            <Text className="mt-4 text-center text-base font-semibold text-white">
+              Songs you like will appear here
+            </Text>
+            <Text className="mt-2 text-center text-sm text-[#B3B3B3]">
+              Save songs by tapping the heart icon.
+            </Text>
+          </View>
         }
         renderItem={({ item }) => (
-          <SongCard
-            song={item}
-            isFavorite={favIds.has(item.id)}
-            onFavoriteToggle={handleFavoriteToggle}
-          />
+          <View className="px-3">
+            <SongCard
+              song={item}
+              isFavorite={favIds.has(item.id)}
+              onFavoriteToggle={handleFavoriteToggle}
+            />
+          </View>
         )}
       />
     </View>

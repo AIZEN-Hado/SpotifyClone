@@ -4,7 +4,6 @@ import { ActivityIndicator, View } from "react-native";
 
 export default function Index() {
   const { firebaseUser, user, loading } = useAuth();
-  console.log('[Index] loading:', loading, 'fbUser:', !!firebaseUser, 'user:', user?.role ?? 'none');
 
   if (loading) {
     return (

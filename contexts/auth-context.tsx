@@ -34,15 +34,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(async (fbUser) => {
-      console.log('[Auth] onAuthStateChanged:', fbUser?.uid ?? 'null');
       setFirebaseUser(fbUser);
       if (fbUser) {
         try {
           const u = await getUser(fbUser.uid);
-          console.log('[Auth] getUser result:', u ? 'found (role=' + u.role + ')' : 'null');
           setUser(u);
-        } catch (e) {
-          console.log('[Auth] getUser error:', e);
+        } catch {
           setUser(null);
         }
       } else {

@@ -11,17 +11,29 @@ export default function ListenerLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarStyle: { backgroundColor: "#121212", borderTopColor: "#333" },
-            tabBarActiveTintColor: "#1DB954",
+            tabBarStyle: {
+              backgroundColor: "#121212",
+              borderTopWidth: 0,
+              elevation: 0,
+              height: 60,
+              paddingBottom: 8,
+              paddingTop: 8,
+            },
+            tabBarActiveTintColor: "#FFFFFF",
             tabBarInactiveTintColor: "#B3B3B3",
+            tabBarLabelStyle: { fontSize: 10, fontWeight: "600" },
           }}
         >
           <Tabs.Screen
             name="index"
             options={{
               title: "Home",
-              tabBarIcon: ({ color, size }) => (
-                <Ionicons name="home" size={size} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "home" : "home-outline"}
+                  size={24}
+                  color={color}
+                />
               ),
             }}
           />
@@ -29,8 +41,12 @@ export default function ListenerLayout() {
             name="library"
             options={{
               title: "Library",
-              tabBarIcon: ({ color, size }) => (
-                <Ionicons name="heart" size={size} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "library" : "library-outline"}
+                  size={24}
+                  color={color}
+                />
               ),
             }}
           />
@@ -38,13 +54,19 @@ export default function ListenerLayout() {
             name="profile"
             options={{
               title: "Profile",
-              tabBarIcon: ({ color, size }) => (
-                <Ionicons name="person" size={size} color={color} />
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "person" : "person-outline"}
+                  size={24}
+                  color={color}
+                />
               ),
             }}
           />
         </Tabs>
-        <MiniPlayer />
+        <View style={{ position: "absolute", bottom: 60, left: 0, right: 0 }}>
+          <MiniPlayer />
+        </View>
       </View>
     </RoleGuard>
   );

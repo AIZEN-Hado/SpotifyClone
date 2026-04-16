@@ -44,45 +44,45 @@ export function SongCard({ song, isFavorite = false, onFavoriteToggle }: Props) 
   return (
     <Pressable
       onPress={handlePress}
-      className={`flex-row items-center rounded-xl p-3 ${isActive ? "bg-[#282828]" : ""}`}
+      className="flex-row items-center rounded-lg py-2"
     >
       {song.coverUrl ? (
         <Image
           source={{ uri: song.coverUrl }}
-          className="h-14 w-14 rounded-lg"
+          className="h-12 w-12 rounded"
         />
       ) : (
-        <View className="h-14 w-14 items-center justify-center rounded-lg bg-[#333]">
-          <Ionicons name="musical-note" size={24} color="#B3B3B3" />
+        <View className="h-12 w-12 items-center justify-center rounded bg-[#282828]">
+          <Ionicons name="musical-note" size={20} color="#535353" />
         </View>
       )}
 
       <View className="ml-3 flex-1">
         <Text
-          className={`text-base font-semibold ${isActive ? "text-[#1DB954]" : "text-white"}`}
+          className={`text-[15px] font-medium ${isActive ? "text-[#1DB954]" : "text-white"}`}
           numberOfLines={1}
         >
           {song.title}
         </Text>
-        <Text className="mt-0.5 text-sm text-[#B3B3B3]" numberOfLines={1}>
+        <Text className="mt-0.5 text-[13px] text-[#B3B3B3]" numberOfLines={1}>
           {song.artistName}
         </Text>
       </View>
 
       {isActive && (
         <Ionicons
-          name={isPlaying ? "pause" : "play"}
-          size={20}
+          name={isPlaying ? "volume-high" : "play"}
+          size={16}
           color="#1DB954"
-          style={{ marginRight: 8 }}
+          style={{ marginRight: 12 }}
         />
       )}
 
-      <Pressable onPress={handleFavorite} hitSlop={8}>
+      <Pressable onPress={handleFavorite} hitSlop={10}>
         <Ionicons
           name={fav ? "heart" : "heart-outline"}
-          size={22}
-          color={fav ? "#1DB954" : "#B3B3B3"}
+          size={20}
+          color={fav ? "#1DB954" : "#535353"}
         />
       </Pressable>
     </Pressable>

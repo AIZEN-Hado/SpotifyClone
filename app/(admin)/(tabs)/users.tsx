@@ -76,52 +76,90 @@ export default function Users() {
   }
 
   return (
-    <View className="flex-1 bg-[#121212] pt-14">
-      <Text className="px-5 text-2xl font-bold text-white">Manage Users</Text>
+    <View className="flex-1 bg-[#121212]">
+      <View className="px-5 pt-14">
+        <Text className="text-sm font-medium text-[#B3B3B3]">Admin</Text>
+        <Text className="text-2xl font-bold text-white">Manage Users</Text>
+      </View>
 
       <FlatList
         data={users}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{
+          paddingHorizontal: 12,
+          paddingTop: 16,
+          paddingBottom: 140,
+        }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1DB954" />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#1DB954"
+          />
         }
         ListEmptyComponent={
-          <Text className="mt-20 text-center text-[#B3B3B3]">
-            {error ? "Something went wrong. Pull to retry." : "No users found"}
-          </Text>
+          <View className="mt-20 items-center">
+            <Ionicons name="people-outline" size={48} color="#535353" />
+            <Text className="mt-4 text-[#B3B3B3]">
+              {error
+                ? "Something went wrong. Pull to retry."
+                : "No users found"}
+            </Text>
+          </View>
         }
-        renderItem={({ item }) => (
-          <View className="mb-2 flex-row items-center rounded-xl bg-[#1E1E1E] p-3">
-            {item.photoUrl ? (
-              <Image source={{ uri: item.photoUrl }} className="h-12 w-12 rounded-full" />
-            ) : (
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-[#333]">
-                <Ionicons name="person" size={22} color="#B3B3B3" />
-              </View>
-            )}
-            <View className="ml-3 flex-1">
-              <Text className="text-base font-semibold text-white" numberOfLines={1}>
-                {item.name}
-              </Text>
-              <Text className="text-xs text-[#B3B3B3]" numberOfLines={1}>
-                {item.email}
-              </Text>
-            </View>
-
-            <Pressable onPress={() => handleChangeRole(item)} className="flex-row items-center">
-              <View
-                className="rounded-full px-3 py-1"
-                style={{ backgroundColor: ROLE_COLORS[item.role] + "30" }}
-              >
-                <Text className="text-xs font-bold" style={{ color: ROLE_COLORS[item.role] }}>
-                  {item.role.toUpperCase()}
+        renderItem={({ item }) => {
+          const roleColor = ROLE_COLORS[item.role] ?? "#B3B3B3";
+          return (
+            <Pressable
+              onPress={() => handleChangeRole(item)}
+              className="mb-2 flex-row items-center rounded-xl bg-[#1E1E1E] p-3"
+            >
+              {item.photoUrl ? (
+                <Image
+                  source={{ uri: item.photoUrl }}
+                  className="h-12 w-12 rounded-full"
+                />
+              ) : (
+                <View className="h-12 w-12 items-center justify-center rounded-full bg-[#282828]">
+                  <Ionicons name="person" size={20} color="#B3B3B3" />
+                </View>
+              )}
+              <View className="ml-3 flex-1">
+                <Text
+                  className="text-base font-semibold text-white"
+                  numberOfLines={1}
+                >
+                  {item.name}
+                </Text>
+                <Text
+                  className="text-xs text-[#727272]"
+                  numberOfLines={1}
+                >
+                  {item.email}
                 </Text>
               </View>
-              <Ionicons name="chevron-down" size={16} color="#B3B3B3" className="ml-1" />
+              <View className="flex-row items-center">
+                <View
+                  className="rounded-full px-3 py-1"
+                  style={{ backgroundColor: roleColor + "20" }}
+                >
+                  <Text
+                    className="text-[10px] font-bold uppercase"
+                    style={{ color: roleColor }}
+                  >
+                    {item.role}
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-down"
+                  size={14}
+                  color="#535353"
+                  style={{ marginLeft: 4 }}
+                />
+              </View>
             </Pressable>
-          </View>
-        )}
+          );
+        }}
       />
     </View>
   );
