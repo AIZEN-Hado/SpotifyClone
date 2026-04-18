@@ -1,8 +1,12 @@
+import { AddToPlaylistModal } from "@/components/add-to-playlist-modal";
+import { useAuth } from "@/contexts/auth-context";
 import { usePlayer } from "@/contexts/player-context";
+import { getUserFavorites, toggleFavorite } from "@/lib/firestore";
 import { Ionicons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import { useRouter } from "expo-router";
-import { Image, Pressable, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, Image, Pressable, Text, View } from "react-native";
 
 function formatTime(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -13,6 +17,7 @@ function formatTime(ms: number): string {
 
 export default function FullPlayer() {
   const router = useRouter();
+  const { user } = useAuth();
   const {
     currentSong,
     isPlaying,
@@ -29,7 +34,35 @@ export default function FullPlayer() {
     toggleRepeat,
     queue,
     queueIndex,
+    addToQueue,
   } = usePlayer();
+
+  const [isFav, setIsFav] = useState(false);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
+
+  useEffect(() => {
+    if (!user || !currentSong) return;
+    getUserFavorites(user.id).then((favs) => {
+      setIsFav(favs.some((f) => f.songId === currentSong.id));
+    }).catch(() => {});
+  }, [user, currentSong?.id]);
+
+  const handleFavorite = async () => {
+    if (!user || !currentSong) return;
+    try {
+      const newState = await toggleFavorite(user.id, currentSong.id);
+      setIsFav(newState);
+    } catch {}
+  };
+
+  const handleOptions = () => {
+    if (!currentSong) return;
+    Alert.alert(currentSong.title, "", [
+      { text: "Add to Queue", onPress: () => addToQueue(currentSong) },
+      { text: "Add to Playlist", onPress: () => setShowPlaylistModal(true) },
+      { text: "Cancel", style: "cancel" },
+    ]);
+  };
 
   if (!currentSong) {
     router.back();
@@ -53,7 +86,7 @@ export default function FullPlayer() {
               : "Now Playing"}
           </Text>
         </View>
-        <Pressable hitSlop={12}>
+        <Pressable onPress={handleOptions} hitSlop={12}>
           <Ionicons name="ellipsis-horizontal" size={24} color="#FFFFFF" />
         </Pressable>
       </View>
@@ -83,7 +116,13 @@ export default function FullPlayer() {
             {currentSong.artistName}
           </Text>
         </View>
-        <Ionicons name="heart-outline" size={24} color="#B3B3B3" />
+        <Pressable onPress={handleFavorite} hitSlop={10}>
+          <Ionicons
+            name={isFav ? "heart" : "heart-outline"}
+            size={24}
+            color={isFav ? "#1DB954" : "#B3B3B3"}
+          />
+        </Pressable>
       </View>
 
       {/* Progress Slider */}
@@ -153,6 +192,14 @@ export default function FullPlayer() {
           )}
         </Pressable>
       </View>
+
+      {currentSong && (
+        <AddToPlaylistModal
+          visible={showPlaylistModal}
+          songId={currentSong.id}
+          onClose={() => setShowPlaylistModal(false)}
+        />
+      )}
     </View>
   );
 }

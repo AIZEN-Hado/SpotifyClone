@@ -1,3 +1,4 @@
+import { AddToPlaylistModal } from "@/components/add-to-playlist-modal";
 import { useAuth } from "@/contexts/auth-context";
 import { usePlayer } from "@/contexts/player-context";
 import { toggleFavorite } from "@/lib/firestore";
@@ -6,7 +7,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, Text, View } from "react-native";
-import { AddToPlaylistModal } from "@/components/add-to-playlist-modal";
 
 interface Props {
   song: Song;
