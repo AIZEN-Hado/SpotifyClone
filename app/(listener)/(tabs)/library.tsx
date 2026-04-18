@@ -14,7 +14,6 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
-    Alert,
     FlatList,
     Pressable,
     RefreshControl,
@@ -36,6 +35,8 @@ export default function Library() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("playlists");
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newPlaylistName, setNewPlaylistName] = useState("");
 
   const fetchData = useCallback(async () => {
     if (!user) return;
@@ -76,33 +77,29 @@ export default function Library() {
     });
   };
 
-  const handleCreatePlaylist = () => {
-    Alert.prompt(
-      "New Playlist",
-      "Enter a name for your playlist",
-      async (name) => {
-        if (!name?.trim() || !user) return;
-        const plId = await createPlaylist({
-          name: name.trim(),
+  const handleCreatePlaylist = async () => {
+    const name = newPlaylistName.trim();
+    if (!name || !user) return;
+    try {
+      const plId = await createPlaylist({
+        name,
+        userId: user.id,
+        songIds: [],
+        isPublic: false,
+      });
+      setPlaylists((prev) => [
+        {
+          id: plId,
+          name,
           userId: user.id,
           songIds: [],
           isPublic: false,
-        });
-        setPlaylists((prev) => [
-          {
-            id: plId,
-            name: name.trim(),
-            userId: user.id,
-            songIds: [],
-            isPublic: false,
-          } as Playlist,
-          ...prev,
-        ]);
-      },
-      "plain-text",
-      "",
-      "default"
-    );
+        } as Playlist,
+        ...prev,
+      ]);
+    } catch {}
+    setNewPlaylistName("");
+    setShowCreateModal(false);
   };
 
   if (loading) {
@@ -194,7 +191,7 @@ export default function Library() {
 
               {/* Create playlist button */}
               <Pressable
-                onPress={handleCreatePlaylist}
+                onPress={() => setShowCreateModal(true)}
                 className="mb-4 flex-row items-center rounded-lg py-2"
               >
                 <View className="h-12 w-12 items-center justify-center rounded bg-[#282828]">
