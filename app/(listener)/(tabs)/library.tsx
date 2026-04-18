@@ -265,6 +265,63 @@ export default function Library() {
           )}
         />
       )}
+
+      {/* Create Playlist Modal */}
+      <Modal
+        visible={showCreateModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowCreateModal(false)}
+      >
+        <Pressable
+          className="flex-1 items-center justify-center"
+          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          onPress={() => setShowCreateModal(false)}
+        >
+          <Pressable
+            className="mx-8 w-[85%] rounded-2xl bg-[#282828] p-6"
+            onPress={() => {}}
+          >
+            <Text className="text-lg font-bold text-white">New Playlist</Text>
+            <Text className="mt-1 text-sm text-[#B3B3B3]">
+              Enter a name for your playlist
+            </Text>
+            <TextInput
+              value={newPlaylistName}
+              onChangeText={setNewPlaylistName}
+              placeholder="Playlist name"
+              placeholderTextColor="#535353"
+              autoFocus
+              className="mt-4 rounded-lg bg-[#1E1E1E] px-4 py-3 text-base text-white"
+            />
+            <View className="mt-5 flex-row justify-end">
+              <Pressable
+                onPress={() => {
+                  setNewPlaylistName("");
+                  setShowCreateModal(false);
+                }}
+                className="rounded-full px-5 py-2.5"
+              >
+                <Text className="text-sm font-semibold text-white">
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleCreatePlaylist}
+                disabled={!newPlaylistName.trim()}
+                className="ml-2 rounded-full px-5 py-2.5"
+                style={{
+                  backgroundColor: newPlaylistName.trim()
+                    ? "#1DB954"
+                    : "#535353",
+                }}
+              >
+                <Text className="text-sm font-bold text-black">Create</Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }

@@ -5,7 +5,8 @@ import type { Song } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Alert, Image, Pressable, Text, View } from "react-native";
+import { AddToPlaylistModal } from "@/components/add-to-playlist-modal";
 
 interface Props {
   song: Song;
@@ -15,10 +16,11 @@ interface Props {
 }
 
 export function SongCard({ song, songs, isFavorite = false, onFavoriteToggle }: Props) {
-  const { play, currentSong, isPlaying, pause, resume } = usePlayer();
+  const { play, currentSong, isPlaying, pause, resume, addToQueue } = usePlayer();
   const { user } = useAuth();
   const router = useRouter();
   const [fav, setFav] = useState(isFavorite);
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false);
   const isActive = currentSong?.id === song.id;
 
   useEffect(() => {
