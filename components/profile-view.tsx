@@ -1,7 +1,7 @@
 import { useAuth } from "@/contexts/auth-context";
 import { signOut } from "@/lib/auth";
 import { Ionicons } from "@expo/vector-icons";
-import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
 
 function SettingRow({
   icon,

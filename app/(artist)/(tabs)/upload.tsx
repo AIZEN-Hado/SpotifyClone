@@ -3,6 +3,7 @@ import { createSong } from "@/lib/firestore";
 import { uploadFile } from "@/lib/storage";
 import { GENRES, type Genre } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { Audio } from "expo-av";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -26,6 +27,7 @@ export default function Upload() {
   const [showGenrePicker, setShowGenrePicker] = useState(false);
   const [audioUri, setAudioUri] = useState<string | null>(null);
   const [audioName, setAudioName] = useState<string | null>(null);
+  const [audioDuration, setAudioDuration] = useState(0);
   const [coverUri, setCoverUri] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -36,8 +38,22 @@ export default function Upload() {
         copyToCacheDirectory: true,
       });
       if (!result.canceled && result.assets[0]) {
-        setAudioUri(result.assets[0].uri);
+        const uri = result.assets[0].uri;
+        setAudioUri(uri);
         setAudioName(result.assets[0].name);
+        // Extract duration
+        try {
+          const { sound, status } = await Audio.Sound.createAsync(
+            { uri },
+            { shouldPlay: false }
+          );
+          if (status.isLoaded && status.durationMillis) {
+            setAudioDuration(status.durationMillis);
+          }
+          await sound.unloadAsync();
+        } catch {
+          setAudioDuration(0);
+        }
       }
     } catch {
       Alert.alert("Error", "Could not pick audio file.");
@@ -89,7 +105,7 @@ export default function Upload() {
         artistName: user.name,
         audioUrl,
         coverUrl,
-        duration: 0,
+        duration: audioDuration,
         genre: genre ?? undefined,
         plays: 0,
         status: "pending",
@@ -100,6 +116,7 @@ export default function Upload() {
       setGenre(null);
       setAudioUri(null);
       setAudioName(null);
+      setAudioDuration(0);
       setCoverUri(null);
     } catch (error: any) {
       Alert.alert("Upload failed", error.message);
