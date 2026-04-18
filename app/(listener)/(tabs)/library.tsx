@@ -1,37 +1,57 @@
 import { SongCard } from "@/components/songs/song-card";
 import { useAuth } from "@/contexts/auth-context";
-import { getSongsByIds, getUserFavorites } from "@/lib/firestore";
-import type { Song } from "@/types";
+import { usePlayer } from "@/contexts/player-context";
+import {
+    createPlaylist,
+    getRecentlyPlayed,
+    getSongsByIds,
+    getUserFavorites,
+    getUserPlaylists,
+} from "@/lib/firestore";
+import type { Playlist, Song } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
+    Alert,
     FlatList,
+    Pressable,
     RefreshControl,
+    ScrollView,
     Text,
-    View,
+    View
 } from "react-native";
+
+type Tab = "playlists" | "liked" | "recent";
 
 export default function Library() {
   const { user } = useAuth();
-  const [songs, setSongs] = useState<Song[]>([]);
+  const router = useRouter();
+  const { recentlyPlayed } = usePlayer();
+  const [likedSongs, setLikedSongs] = useState<Song[]>([]);
+  const [playlists, setPlaylists] = useState<Playlist[]>([]);
+  const [recentSongs, setRecentSongs] = useState<Song[]>([]);
   const [favIds, setFavIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>("playlists");
 
   const fetchData = useCallback(async () => {
     if (!user) return;
     try {
-      setError(false);
-      const favList = await getUserFavorites(user.id);
+      const [favList, pls, recent] = await Promise.all([
+        getUserFavorites(user.id),
+        getUserPlaylists(user.id),
+        getRecentlyPlayed(user.id),
+      ]);
       const ids = favList.map((f) => f.songId);
       setFavIds(new Set(ids));
       const songList = await getSongsByIds(ids);
-      setSongs(songList);
-    } catch {
-      setError(true);
-    }
+      setLikedSongs(songList);
+      setPlaylists(pls);
+      setRecentSongs(recent);
+    } catch {}
   }, [user]);
 
   useEffect(() => {
@@ -46,7 +66,7 @@ export default function Library() {
 
   const handleFavoriteToggle = (songId: string, isFav: boolean) => {
     if (!isFav) {
-      setSongs((prev) => prev.filter((s) => s.id !== songId));
+      setLikedSongs((prev) => prev.filter((s) => s.id !== songId));
     }
     setFavIds((prev) => {
       const next = new Set(prev);
@@ -54,6 +74,35 @@ export default function Library() {
       else next.delete(songId);
       return next;
     });
+  };
+
+  const handleCreatePlaylist = () => {
+    Alert.prompt(
+      "New Playlist",
+      "Enter a name for your playlist",
+      async (name) => {
+        if (!name?.trim() || !user) return;
+        const plId = await createPlaylist({
+          name: name.trim(),
+          userId: user.id,
+          songIds: [],
+          isPublic: false,
+        });
+        setPlaylists((prev) => [
+          {
+            id: plId,
+            name: name.trim(),
+            userId: user.id,
+            songIds: [],
+            isPublic: false,
+          } as Playlist,
+          ...prev,
+        ]);
+      },
+      "plain-text",
+      "",
+      "default"
+    );
   };
 
   if (loading) {
@@ -64,24 +113,69 @@ export default function Library() {
     );
   }
 
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "playlists", label: "Playlists" },
+    { key: "liked", label: "Liked" },
+    { key: "recent", label: "Recent" },
+  ];
+
+  const activeSongs =
+    activeTab === "liked"
+      ? likedSongs
+      : activeTab === "recent"
+        ? recentSongs.length > 0
+          ? recentSongs
+          : recentlyPlayed
+        : [];
+
   return (
     <View className="flex-1 bg-[#121212]">
-      <FlatList
-        data={songs}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingBottom: 140 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor="#1DB954"
-          />
-        }
-        ListHeaderComponent={
-          <View className="px-5 pb-2 pt-14">
-            <Text className="text-2xl font-bold text-white">Your Library</Text>
-            {songs.length > 0 && (
-              <View className="mt-4 flex-row items-center rounded-lg bg-[#1E1E1E] p-4">
+      {/* Header */}
+      <View className="px-5 pt-14 pb-2">
+        <Text className="text-2xl font-bold text-white">Your Library</Text>
+      </View>
+
+      {/* Tabs */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="px-4"
+        contentContainerStyle={{ paddingRight: 16 }}
+      >
+        {tabs.map((tab) => (
+          <Pressable
+            key={tab.key}
+            onPress={() => setActiveTab(tab.key)}
+            className={`mr-2 rounded-full px-4 py-1.5 ${
+              activeTab === tab.key ? "bg-[#1DB954]" : "bg-[#282828]"
+            }`}
+          >
+            <Text
+              className={`text-sm font-semibold ${
+                activeTab === tab.key ? "text-black" : "text-white"
+              }`}
+            >
+              {tab.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {activeTab === "playlists" ? (
+        <FlatList
+          data={playlists}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingBottom: 140, paddingTop: 12 }}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1DB954" />
+          }
+          ListHeaderComponent={
+            <View className="px-3">
+              {/* Liked Songs shortcut */}
+              <Pressable
+                onPress={() => setActiveTab("liked")}
+                className="mb-3 flex-row items-center rounded-lg bg-[#1E1E1E] p-3"
+              >
                 <View
                   className="h-12 w-12 items-center justify-center rounded"
                   style={{ backgroundColor: "#450AF5" }}
@@ -93,34 +187,87 @@ export default function Library() {
                     Liked Songs
                   </Text>
                   <Text className="text-sm text-[#B3B3B3]">
-                    {songs.length} song{songs.length !== 1 ? "s" : ""}
+                    {likedSongs.length} song{likedSongs.length !== 1 ? "s" : ""}
                   </Text>
                 </View>
+              </Pressable>
+
+              {/* Create playlist button */}
+              <Pressable
+                onPress={handleCreatePlaylist}
+                className="mb-4 flex-row items-center rounded-lg py-2"
+              >
+                <View className="h-12 w-12 items-center justify-center rounded bg-[#282828]">
+                  <Ionicons name="add" size={28} color="#B3B3B3" />
+                </View>
+                <Text className="ml-3 text-base font-semibold text-white">
+                  Create Playlist
+                </Text>
+              </Pressable>
+            </View>
+          }
+          ListEmptyComponent={
+            <View className="mt-8 items-center">
+              <Text className="text-base text-[#B3B3B3]">
+                No playlists yet
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              onPress={() =>
+                router.push(`/(listener)/playlist/${item.id}` as any)
+              }
+              className="mx-3 mb-1 flex-row items-center rounded-lg py-2"
+            >
+              <View className="h-12 w-12 items-center justify-center rounded bg-[#282828]">
+                <Ionicons name="musical-notes" size={20} color="#535353" />
               </View>
-            )}
-          </View>
-        }
-        ListEmptyComponent={
-          <View className="mt-20 items-center px-10">
-            <Ionicons name="heart-outline" size={64} color="#535353" />
-            <Text className="mt-4 text-center text-base font-semibold text-white">
-              Songs you like will appear here
-            </Text>
-            <Text className="mt-2 text-center text-sm text-[#B3B3B3]">
-              Save songs by tapping the heart icon.
-            </Text>
-          </View>
-        }
-        renderItem={({ item }) => (
-          <View className="px-3">
-            <SongCard
-              song={item}
-              isFavorite={favIds.has(item.id)}
-              onFavoriteToggle={handleFavoriteToggle}
-            />
-          </View>
-        )}
-      />
+              <View className="ml-3">
+                <Text className="text-[15px] font-medium text-white">
+                  {item.name}
+                </Text>
+                <Text className="text-[13px] text-[#B3B3B3]">
+                  Playlist · {item.songIds.length} songs
+                </Text>
+              </View>
+            </Pressable>
+          )}
+        />
+      ) : (
+        <FlatList
+          data={activeSongs}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ paddingBottom: 140, paddingTop: 12 }}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1DB954" />
+          }
+          ListEmptyComponent={
+            <View className="mt-20 items-center px-10">
+              <Ionicons
+                name={activeTab === "liked" ? "heart-outline" : "time-outline"}
+                size={64}
+                color="#535353"
+              />
+              <Text className="mt-4 text-center text-base font-semibold text-white">
+                {activeTab === "liked"
+                  ? "Songs you like will appear here"
+                  : "Songs you've played will appear here"}
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <View className="px-3">
+              <SongCard
+                song={item}
+                songs={activeSongs}
+                isFavorite={favIds.has(item.id)}
+                onFavoriteToggle={handleFavoriteToggle}
+              />
+            </View>
+          )}
+        />
+      )}
     </View>
   );
 }

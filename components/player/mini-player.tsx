@@ -1,17 +1,23 @@
 import { usePlayer } from "@/contexts/player-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { Image, Pressable, Text, View } from "react-native";
 
 export function MiniPlayer() {
   const { currentSong, isPlaying, pause, resume, position, duration } =
     usePlayer();
+  const router = useRouter();
 
   if (!currentSong) return null;
 
   const progress = duration > 0 ? (position / duration) * 100 : 0;
 
   return (
-    <View className="mx-2 mb-1 overflow-hidden rounded-lg" style={{ backgroundColor: "#372C20" }}>
+    <Pressable
+      onPress={() => router.push("/player")}
+      className="mx-2 mb-1 overflow-hidden rounded-lg"
+      style={{ backgroundColor: "#372C20" }}
+    >
       <View className="flex-row items-center px-3 py-2.5">
         {currentSong.coverUrl ? (
           <Image
@@ -34,7 +40,10 @@ export function MiniPlayer() {
         </View>
 
         <Pressable
-          onPress={isPlaying ? pause : resume}
+          onPress={(e) => {
+            e.stopPropagation();
+            isPlaying ? pause() : resume();
+          }}
           hitSlop={12}
           className="ml-3 h-8 w-8 items-center justify-center"
         >
@@ -53,6 +62,6 @@ export function MiniPlayer() {
           style={{ width: `${progress}%` }}
         />
       </View>
-    </View>
+    </Pressable>
   );
 }

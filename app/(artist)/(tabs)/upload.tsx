@@ -1,6 +1,7 @@
 import { useAuth } from "@/contexts/auth-context";
 import { createSong } from "@/lib/firestore";
 import { uploadFile } from "@/lib/storage";
+import { GENRES, type Genre } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
@@ -21,6 +22,8 @@ import {
 export default function Upload() {
   const { user } = useAuth();
   const [title, setTitle] = useState("");
+  const [genre, setGenre] = useState<Genre | null>(null);
+  const [showGenrePicker, setShowGenrePicker] = useState(false);
   const [audioUri, setAudioUri] = useState<string | null>(null);
   const [audioName, setAudioName] = useState<string | null>(null);
   const [coverUri, setCoverUri] = useState<string | null>(null);
@@ -87,11 +90,14 @@ export default function Upload() {
         audioUrl,
         coverUrl,
         duration: 0,
+        genre: genre ?? undefined,
+        plays: 0,
         status: "pending",
       });
 
       Alert.alert("Uploaded!", "Your song has been submitted for review.");
       setTitle("");
+      setGenre(null);
       setAudioUri(null);
       setAudioName(null);
       setCoverUri(null);
@@ -149,6 +155,50 @@ export default function Upload() {
             placeholderTextColor="#535353"
             className="mt-2 border-b border-[#333] pb-3 text-lg text-white"
           />
+
+          {/* Genre Picker */}
+          <Text className="mt-8 text-xs font-bold uppercase tracking-widest text-[#727272]">
+            Genre
+          </Text>
+          <Pressable
+            onPress={() => setShowGenrePicker(!showGenrePicker)}
+            className="mt-3 flex-row items-center justify-between rounded-xl bg-[#1E1E1E] p-4"
+          >
+            <Text
+              className={`text-sm ${genre ? "text-white" : "text-[#535353]"}`}
+            >
+              {genre ?? "Select a genre"}
+            </Text>
+            <Ionicons
+              name={showGenrePicker ? "chevron-up" : "chevron-down"}
+              size={20}
+              color="#B3B3B3"
+            />
+          </Pressable>
+          {showGenrePicker && (
+            <View className="mt-2 flex-row flex-wrap">
+              {GENRES.map((g) => (
+                <Pressable
+                  key={g}
+                  onPress={() => {
+                    setGenre(g);
+                    setShowGenrePicker(false);
+                  }}
+                  className={`mb-2 mr-2 rounded-full px-4 py-2 ${
+                    genre === g ? "bg-[#1DB954]" : "bg-[#282828]"
+                  }`}
+                >
+                  <Text
+                    className={`text-sm font-medium ${
+                      genre === g ? "text-black" : "text-white"
+                    }`}
+                  >
+                    {g}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
 
           {/* Audio File Picker */}
           <Text className="mt-8 text-xs font-bold uppercase tracking-widest text-[#727272]">

@@ -1,6 +1,13 @@
 import { SongCard } from "@/components/songs/song-card";
 import { useAuth } from "@/contexts/auth-context";
-import { getApprovedSongs, getUserFavorites } from "@/lib/firestore";
+import { usePlayer } from "@/contexts/player-context";
+import {
+    getApprovedSongs,
+    getNewReleases,
+    getRecentlyPlayed,
+    getTrendingSongs,
+    getUserFavorites,
+} from "@/lib/firestore";
 import type { Song } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
@@ -8,14 +15,78 @@ import {
     ActivityIndicator,
     FlatList,
     Image,
+    Pressable,
     RefreshControl,
+    ScrollView,
     Text,
     View,
 } from "react-native";
 
+function HorizontalSongRow({
+  songs,
+  allSongs,
+  favIds,
+  onFavoriteToggle,
+}: {
+  songs: Song[];
+  allSongs: Song[];
+  favIds: Set<string>;
+  onFavoriteToggle: (id: string, fav: boolean) => void;
+}) {
+  const { play, currentSong, isPlaying, pause, resume } = usePlayer();
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ paddingHorizontal: 16 }}
+    >
+      {songs.map((song) => {
+        const isActive = currentSong?.id === song.id;
+        return (
+          <Pressable
+            key={song.id}
+            onPress={async () => {
+              if (isActive && isPlaying) await pause();
+              else if (isActive) await resume();
+              else await play(song, allSongs);
+            }}
+            className="mr-3"
+            style={{ width: 150 }}
+          >
+            {song.coverUrl ? (
+              <Image
+                source={{ uri: song.coverUrl }}
+                className="h-[150px] w-[150px] rounded-lg"
+              />
+            ) : (
+              <View className="h-[150px] w-[150px] items-center justify-center rounded-lg bg-[#282828]">
+                <Ionicons name="musical-note" size={40} color="#535353" />
+              </View>
+            )}
+            <Text
+              className={`mt-2 text-sm font-medium ${isActive ? "text-[#1DB954]" : "text-white"}`}
+              numberOfLines={1}
+            >
+              {song.title}
+            </Text>
+            <Text className="text-xs text-[#B3B3B3]" numberOfLines={1}>
+              {song.artistName}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
 export default function Home() {
   const { user } = useAuth();
+  const { setUserId } = usePlayer();
   const [songs, setSongs] = useState<Song[]>([]);
+  const [trending, setTrending] = useState<Song[]>([]);
+  const [newReleases, setNewReleases] = useState<Song[]>([]);
+  const [recentSongs, setRecentSongs] = useState<Song[]>([]);
   const [favIds, setFavIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -24,20 +95,28 @@ export default function Home() {
   const fetchData = useCallback(async () => {
     try {
       setError(false);
-      const [songList, favList] = await Promise.all([
-        getApprovedSongs(),
-        user ? getUserFavorites(user.id) : Promise.resolve([]),
-      ]);
+      const [songList, favList, trendList, newList, recentList] =
+        await Promise.all([
+          getApprovedSongs(),
+          user ? getUserFavorites(user.id) : Promise.resolve([]),
+          getTrendingSongs(10),
+          getNewReleases(10),
+          user ? getRecentlyPlayed(user.id) : Promise.resolve([]),
+        ]);
       setSongs(songList);
       setFavIds(new Set(favList.map((f) => f.songId)));
+      setTrending(trendList);
+      setNewReleases(newList);
+      setRecentSongs(recentList);
     } catch {
       setError(true);
     }
   }, [user]);
 
   useEffect(() => {
+    if (user) setUserId(user.id);
     fetchData().finally(() => setLoading(false));
-  }, [fetchData]);
+  }, [fetchData, user]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -76,29 +155,79 @@ export default function Home() {
           />
         }
         ListHeaderComponent={
-          <View className="px-5 pb-4 pt-14">
-            <View className="flex-row items-center justify-between">
-              <View>
-                <Text className="text-sm font-medium text-[#B3B3B3]">
-                  {getGreeting()}
-                </Text>
-                <Text className="text-2xl font-bold text-white">
-                  {user?.name?.split(" ")[0] ?? "there"}
-                </Text>
-              </View>
-              {user?.photoUrl ? (
-                <Image
-                  source={{ uri: user.photoUrl }}
-                  className="h-9 w-9 rounded-full"
-                />
-              ) : (
-                <View className="h-9 w-9 items-center justify-center rounded-full bg-[#535353]">
-                  <Ionicons name="person" size={16} color="#B3B3B3" />
+          <View>
+            {/* Greeting header */}
+            <View className="px-5 pb-4 pt-14">
+              <View className="flex-row items-center justify-between">
+                <View>
+                  <Text className="text-sm font-medium text-[#B3B3B3]">
+                    {getGreeting()}
+                  </Text>
+                  <Text className="text-2xl font-bold text-white">
+                    {user?.name?.split(" ")[0] ?? "there"}
+                  </Text>
                 </View>
-              )}
+                {user?.photoUrl ? (
+                  <Image
+                    source={{ uri: user.photoUrl }}
+                    className="h-9 w-9 rounded-full"
+                  />
+                ) : (
+                  <View className="h-9 w-9 items-center justify-center rounded-full bg-[#535353]">
+                    <Ionicons name="person" size={16} color="#B3B3B3" />
+                  </View>
+                )}
+              </View>
             </View>
+
+            {/* Recently Played */}
+            {recentSongs.length > 0 && (
+              <View className="mb-6">
+                <Text className="mb-3 px-5 text-lg font-bold text-white">
+                  Recently Played
+                </Text>
+                <HorizontalSongRow
+                  songs={recentSongs.slice(0, 10)}
+                  allSongs={recentSongs}
+                  favIds={favIds}
+                  onFavoriteToggle={handleFavoriteToggle}
+                />
+              </View>
+            )}
+
+            {/* New Releases */}
+            {newReleases.length > 0 && (
+              <View className="mb-6">
+                <Text className="mb-3 px-5 text-lg font-bold text-white">
+                  New Releases
+                </Text>
+                <HorizontalSongRow
+                  songs={newReleases}
+                  allSongs={newReleases}
+                  favIds={favIds}
+                  onFavoriteToggle={handleFavoriteToggle}
+                />
+              </View>
+            )}
+
+            {/* Trending */}
+            {trending.length > 0 && (
+              <View className="mb-6">
+                <Text className="mb-3 px-5 text-lg font-bold text-white">
+                  Trending
+                </Text>
+                <HorizontalSongRow
+                  songs={trending}
+                  allSongs={trending}
+                  favIds={favIds}
+                  onFavoriteToggle={handleFavoriteToggle}
+                />
+              </View>
+            )}
+
+            {/* All Songs section header */}
             {songs.length > 0 && (
-              <Text className="mt-6 text-lg font-bold text-white">
+              <Text className="mb-2 px-5 text-lg font-bold text-white">
                 All Songs
               </Text>
             )}
@@ -118,6 +247,7 @@ export default function Home() {
           <View className="px-3">
             <SongCard
               song={item}
+              songs={songs}
               isFavorite={favIds.has(item.id)}
               onFavoriteToggle={handleFavoriteToggle}
             />

@@ -3,18 +3,21 @@ import { usePlayer } from "@/contexts/player-context";
 import { toggleFavorite } from "@/lib/firestore";
 import type { Song } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 
 interface Props {
   song: Song;
+  songs?: Song[];
   isFavorite?: boolean;
   onFavoriteToggle?: (songId: string, isFav: boolean) => void;
 }
 
-export function SongCard({ song, isFavorite = false, onFavoriteToggle }: Props) {
+export function SongCard({ song, songs, isFavorite = false, onFavoriteToggle }: Props) {
   const { play, currentSong, isPlaying, pause, resume } = usePlayer();
   const { user } = useAuth();
+  const router = useRouter();
   const [fav, setFav] = useState(isFavorite);
   const isActive = currentSong?.id === song.id;
 
@@ -28,7 +31,7 @@ export function SongCard({ song, isFavorite = false, onFavoriteToggle }: Props) 
     } else if (isActive) {
       await resume();
     } else {
-      await play(song);
+      await play(song, songs);
     }
   };
 
@@ -64,9 +67,19 @@ export function SongCard({ song, isFavorite = false, onFavoriteToggle }: Props) 
         >
           {song.title}
         </Text>
-        <Text className="mt-0.5 text-[13px] text-[#B3B3B3]" numberOfLines={1}>
-          {song.artistName}
-        </Text>
+        <Pressable
+          onPress={() =>
+            router.push(`/(listener)/artist/${song.artistId}` as any)
+          }
+          hitSlop={4}
+        >
+          <Text
+            className="mt-0.5 text-[13px] text-[#B3B3B3]"
+            numberOfLines={1}
+          >
+            {song.artistName}
+          </Text>
+        </Pressable>
       </View>
 
       {isActive && (
