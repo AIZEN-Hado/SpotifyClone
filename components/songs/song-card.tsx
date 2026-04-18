@@ -46,9 +46,25 @@ export function SongCard({ song, songs, isFavorite = false, onFavoriteToggle }: 
     } catch {}
   };
 
+  const handleLongPress = () => {
+    Alert.alert(song.title, "", [
+      {
+        text: "Add to Queue",
+        onPress: () => addToQueue(song),
+      },
+      {
+        text: "Add to Playlist",
+        onPress: () => setShowPlaylistModal(true),
+      },
+      { text: "Cancel", style: "cancel" },
+    ]);
+  };
+
   return (
+    <>
     <Pressable
       onPress={handlePress}
+      onLongPress={handleLongPress}
       className="flex-row items-center rounded-lg py-2"
     >
       {song.coverUrl ? (
@@ -101,5 +117,12 @@ export function SongCard({ song, songs, isFavorite = false, onFavoriteToggle }: 
         />
       </Pressable>
     </Pressable>
+
+    <AddToPlaylistModal
+      visible={showPlaylistModal}
+      songId={song.id}
+      onClose={() => setShowPlaylistModal(false)}
+    />
+    </>
   );
 }
