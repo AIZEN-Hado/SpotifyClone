@@ -129,6 +129,13 @@ export async function updateUserRole(
   await usersRef.doc(userId).update({ role });
 }
 
+export async function updateUserProfile(
+  userId: string,
+  data: { name?: string; bio?: string }
+): Promise<void> {
+  await usersRef.doc(userId).update(data);
+}
+
 export async function getStats(): Promise<{
   totalUsers: number;
   totalSongs: number;

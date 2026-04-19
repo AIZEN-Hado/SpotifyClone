@@ -12,16 +12,16 @@ export default function ArtistLayout() {
           screenOptions={{
             headerShown: false,
             tabBarStyle: {
-              backgroundColor: "#121212",
+              backgroundColor: "rgba(18, 18, 18, 0.95)",
               borderTopWidth: 0,
               elevation: 0,
               height: 60,
               paddingBottom: 8,
               paddingTop: 8,
             },
-            tabBarActiveTintColor: "#FFFFFF",
-            tabBarInactiveTintColor: "#B3B3B3",
-            tabBarLabelStyle: { fontSize: 10, fontWeight: "600" },
+            tabBarActiveTintColor: "#1DB954",
+            tabBarInactiveTintColor: "#727272",
+            tabBarLabelStyle: { fontSize: 10, fontWeight: "700", letterSpacing: 0.3 },
           }}
         >
           <Tabs.Screen
