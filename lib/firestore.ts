@@ -136,6 +136,17 @@ export async function updateUserProfile(
   await usersRef.doc(userId).update(data);
 }
 
+export async function banUser(
+  userId: string,
+  reason: string
+): Promise<void> {
+  await usersRef.doc(userId).update({ banned: true, banReason: reason });
+}
+
+export async function unbanUser(userId: string): Promise<void> {
+  await usersRef.doc(userId).update({ banned: false, banReason: "" });
+}
+
 export async function getStats(): Promise<{
   totalUsers: number;
   totalSongs: number;
@@ -379,4 +390,89 @@ export async function getNewReleases(limit = 20): Promise<Song[]> {
 export async function getAllArtists(): Promise<User[]> {
   const snap = await usersRef.where("role", "==", "artist").get();
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as User);
+}
+
+// ─── Analytics ──────────────────────────────────────────────────────
+
+export async function getNewUsersOverTime(): Promise<
+  { label: string; value: number }[]
+> {
+  const snap = await usersRef.get();
+  const users = snap.docs.map((d) => d.data() as User);
+  const weeks: Record<string, number> = {};
+  for (const u of users) {
+    const ms = (u.createdAt as any)?.toMillis?.() ?? 0;
+    if (!ms) continue;
+    const d = new Date(ms);
+    const weekStart = new Date(d);
+    weekStart.setDate(d.getDate() - d.getDay());
+    const key = `${weekStart.getMonth() + 1}/${weekStart.getDate()}`;
+    weeks[key] = (weeks[key] ?? 0) + 1;
+  }
+  return Object.entries(weeks)
+    .slice(-12)
+    .map(([label, value]) => ({ label, value }));
+}
+
+export async function getTopPlayedSongs(
+  limit = 10
+): Promise<{ label: string; value: number }[]> {
+  const snap = await songsRef.where("status", "==", "approved").get();
+  const songs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Song);
+  songs.sort((a, b) => (b.plays ?? 0) - (a.plays ?? 0));
+  return songs.slice(0, limit).map((s) => ({
+    label: s.title.length > 12 ? s.title.slice(0, 12) + "…" : s.title,
+    value: s.plays ?? 0,
+  }));
+}
+
+export async function getPlaysOverTime(): Promise<
+  { label: string; value: number }[]
+> {
+  const snap = await historyRef.get();
+  const entries = snap.docs.map((d) => d.data() as PlayHistory);
+  const days: Record<string, number> = {};
+  for (const e of entries) {
+    const ms = (e.playedAt as any)?.toMillis?.() ?? 0;
+    if (!ms) continue;
+    const d = new Date(ms);
+    const key = `${d.getMonth() + 1}/${d.getDate()}`;
+    days[key] = (days[key] ?? 0) + 1;
+  }
+  return Object.entries(days)
+    .slice(-30)
+    .map(([label, value]) => ({ label, value }));
+}
+
+export async function getGenreDistribution(): Promise<
+  { label: string; value: number }[]
+> {
+  const snap = await songsRef.where("status", "==", "approved").get();
+  const songs = snap.docs.map((d) => d.data() as Song);
+  const genres: Record<string, number> = {};
+  for (const s of songs) {
+    const g = s.genre ?? "Other";
+    genres[g] = (genres[g] ?? 0) + 1;
+  }
+  return Object.entries(genres)
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, value]) => ({ label, value }));
+}
+
+export async function updateSubscription(
+  userId: string,
+  tier: "free" | "premium",
+  expiresAt?: any
+): Promise<void> {
+  const data: any = { subscriptionTier: tier };
+  if (expiresAt) data.subscriptionExpiresAt = expiresAt;
+  await usersRef.doc(userId).update(data);
+}
+
+export async function getPremiumUserCount(): Promise<number> {
+  const snap = await usersRef
+    .where("subscriptionTier", "==", "premium")
+    .count()
+    .get();
+  return snap.data().count;
 }

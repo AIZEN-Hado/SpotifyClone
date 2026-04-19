@@ -1,3 +1,4 @@
+import { AnimatedTabButton } from "@/components/animated-tab-button";
 import { MiniPlayer } from "@/components/player/mini-player";
 import { RoleGuard } from "@/components/role-guard";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +23,7 @@ export default function ArtistLayout() {
             tabBarActiveTintColor: "#1DB954",
             tabBarInactiveTintColor: "#727272",
             tabBarLabelStyle: { fontSize: 10, fontWeight: "700", letterSpacing: 0.3 },
+            tabBarButton: (props) => <AnimatedTabButton {...props} />,
           }}
         >
           <Tabs.Screen

@@ -1,48 +1,154 @@
 import { useAuth } from "@/contexts/auth-context";
 import { signOut } from "@/lib/auth";
+import { updateUserProfile } from "@/lib/firestore";
 import { Ionicons } from "@expo/vector-icons";
-import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+    Alert,
+    Animated,
+    Image,
+    Linking,
+    Modal,
+    Pressable,
+    ScrollView,
+    Text,
+    TextInput,
+    View,
+} from "react-native";
+
+function SectionHeader({ title }: { title: string }) {
+  return (
+    <Text className="mb-2 mt-6 px-5 text-[11px] font-bold uppercase tracking-[2px] text-[#727272]">
+      {title}
+    </Text>
+  );
+}
 
 function SettingRow({
   icon,
+  iconBg,
   label,
   value,
   onPress,
-  showChevron = false,
+  showChevron = true,
   danger = false,
+  trailing,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
+  iconBg?: string;
   label: string;
   value?: string | null;
   onPress?: () => void;
   showChevron?: boolean;
   danger?: boolean;
+  trailing?: React.ReactNode;
 }) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = () => {
+    Animated.spring(scale, {
+      toValue: 0.97,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  };
+
+  const onPressOut = () => {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 50,
+      bounciness: 4,
+    }).start();
+  };
+
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      className="flex-row items-center py-3.5"
-    >
-      <View
-        className="h-9 w-9 items-center justify-center rounded-lg"
-        style={{ backgroundColor: danger ? "rgba(255,68,68,0.15)" : "rgba(255,255,255,0.07)" }}
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        disabled={!onPress}
+        className="mx-5 flex-row items-center rounded-2xl px-4 py-3.5"
+        style={({ pressed }) => ({
+          backgroundColor: pressed ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.03)",
+          marginBottom: 2,
+        })}
       >
-        <Ionicons name={icon} size={18} color={danger ? "#FF4444" : "#B3B3B3"} />
-      </View>
-      <Text className={`ml-3 flex-1 text-base ${danger ? "text-[#FF4444]" : "text-white"}`}>
-        {label}
-      </Text>
-      {value && <Text className="text-sm text-[#727272]">{value}</Text>}
-      {showChevron && (
-        <Ionicons name="chevron-forward" size={16} color="#535353" style={{ marginLeft: 4 }} />
-      )}
-    </Pressable>
+        <View
+          className="h-9 w-9 items-center justify-center rounded-xl"
+          style={{
+            backgroundColor: iconBg ?? (danger ? "rgba(255,59,48,0.15)" : "rgba(255,255,255,0.07)"),
+          }}
+        >
+          <Ionicons
+            name={icon}
+            size={17}
+            color={danger ? "#FF3B30" : iconBg ? "#FFFFFF" : "#B3B3B3"}
+          />
+        </View>
+        <Text
+          className={`ml-3 flex-1 text-[15px] font-semibold ${danger ? "text-[#FF3B30]" : "text-white"}`}
+        >
+          {label}
+        </Text>
+        {trailing}
+        {value && (
+          <Text className="max-w-[40%] text-[13px] text-[#727272]" numberOfLines={1}>
+            {value}
+          </Text>
+        )}
+        {showChevron && onPress && (
+          <Ionicons
+            name="chevron-forward"
+            size={16}
+            color="#535353"
+            style={{ marginLeft: 6 }}
+          />
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
 export function ProfileView() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const [editField, setEditField] = useState<"name" | "bio" | null>(null);
+  const [editValue, setEditValue] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const roleColors: Record<string, string> = {
+    admin: "#FF9500",
+    artist: "#AF52DE",
+    listener: "#1DB954",
+  };
+
+  const roleIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
+    admin: "shield",
+    artist: "mic",
+    listener: "headset",
+  };
+
+  const handleEdit = (field: "name" | "bio") => {
+    setEditField(field);
+    setEditValue(field === "name" ? (user?.name ?? "") : (user?.bio ?? ""));
+  };
+
+  const handleSave = async () => {
+    if (!user || !editField) return;
+    const val = editValue.trim();
+    if (editField === "name" && !val) return;
+    setSaving(true);
+    try {
+      await updateUserProfile(user.id, { [editField]: val });
+      await refreshUser();
+    } catch {
+      Alert.alert("Error", "Failed to update profile.");
+    }
+    setSaving(false);
+    setEditField(null);
+  };
 
   const handleSignOut = () => {
     Alert.alert("Sign Out", "Are you sure you want to sign out?", [
@@ -61,80 +167,283 @@ export function ProfileView() {
     ]);
   };
 
+  const accentColor = roleColors[user?.role ?? "listener"] ?? "#1DB954";
+
   return (
     <ScrollView
       className="flex-1 bg-[#121212]"
-      contentContainerStyle={{ paddingBottom: 120 }}
+      contentContainerStyle={{ paddingBottom: 140 }}
     >
-      {/* Profile Header */}
+      {/* iOS-style Profile Header */}
       <View
-        className="items-center px-6 pb-6 pt-16"
-        style={{ backgroundColor: "rgba(40,40,40,0.6)" }}
+        className="items-center px-6 pb-8 pt-16"
+        style={{ backgroundColor: "rgba(30,30,30,0.8)" }}
       >
-        {user?.photoUrl ? (
-          <Image
-            source={{ uri: user.photoUrl }}
-            className="h-28 w-28 rounded-full"
-            style={{ borderWidth: 2, borderColor: "#1DB954" }}
-          />
-        ) : (
-          <View
-            className="h-28 w-28 items-center justify-center rounded-full"
-            style={{ backgroundColor: "#535353" }}
-          >
-            <Text className="text-4xl font-bold text-white">
-              {user?.name?.charAt(0) ?? "?"}
-            </Text>
-          </View>
-        )}
-        <Text className="mt-4 text-2xl font-bold text-white">{user?.name}</Text>
-        <Text className="mt-1 text-sm text-[#B3B3B3]">{user?.email}</Text>
+        {/* Avatar with accent ring */}
         <View
-          className="mt-3 rounded-full px-4 py-1.5"
-          style={{ backgroundColor: "rgba(29,185,84,0.15)" }}
+          style={{
+            borderRadius: 60,
+            padding: 3,
+            backgroundColor: accentColor + "30",
+          }}
         >
-          <Text className="text-xs font-bold uppercase tracking-wider text-[#1DB954]">
+          {user?.photoUrl ? (
+            <Image
+              source={{ uri: user.photoUrl }}
+              className="h-28 w-28 rounded-full"
+              style={{
+                borderWidth: 3,
+                borderColor: accentColor,
+              }}
+            />
+          ) : (
+            <View
+              className="h-28 w-28 items-center justify-center rounded-full"
+              style={{ backgroundColor: "#282828", borderWidth: 3, borderColor: accentColor }}
+            >
+              <Text className="text-4xl font-extrabold text-white">
+                {user?.name?.charAt(0)?.toUpperCase() ?? "?"}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Name + edit button */}
+        <View className="mt-4 flex-row items-center">
+          <Text className="text-2xl font-extrabold text-white">
+            {user?.name}
+          </Text>
+          <Pressable
+            onPress={() => handleEdit("name")}
+            hitSlop={10}
+            className="ml-2"
+          >
+            <Ionicons name="pencil" size={16} color="#727272" />
+          </Pressable>
+        </View>
+
+        <Text className="mt-1 text-sm text-[#727272]">{user?.email}</Text>
+
+        {/* Role badge */}
+        <View className="mt-3 flex-row items-center rounded-full px-4 py-1.5"
+          style={{ backgroundColor: accentColor + "20" }}
+        >
+          <Ionicons
+            name={roleIcons[user?.role ?? "listener"]}
+            size={13}
+            color={accentColor}
+          />
+          <Text
+            className="ml-1.5 text-xs font-bold uppercase tracking-wider"
+            style={{ color: accentColor }}
+          >
             {user?.role}
           </Text>
         </View>
+
+        {/* Bio */}
+        <Pressable onPress={() => handleEdit("bio")} className="mt-4 w-full">
+          <Text
+            className="text-center text-sm leading-5"
+            style={{ color: user?.bio ? "#B3B3B3" : "#535353" }}
+          >
+            {user?.bio || "Tap to add a bio..."}
+          </Text>
+        </Pressable>
       </View>
 
       {/* Account Section */}
-      <View className="mt-6 px-5">
-        <Text className="mb-1 text-xs font-bold uppercase tracking-widest text-[#727272]">
-          Account
-        </Text>
-        <SettingRow icon="person-outline" label="Display Name" value={user?.name ?? ""} />
-        <SettingRow icon="mail-outline" label="Email" value={user?.email ?? ""} />
-        <SettingRow icon="shield-outline" label="Role" value={user?.role ?? ""} />
-      </View>
+      <SectionHeader title="Account" />
+      <SettingRow
+        icon="person-outline"
+        label="Display Name"
+        value={user?.name ?? ""}
+        onPress={() => handleEdit("name")}
+      />
+      <SettingRow
+        icon="mail-outline"
+        label="Email"
+        value={user?.email ?? ""}
+        showChevron={false}
+      />
+      <SettingRow
+        icon={roleIcons[user?.role ?? "listener"]}
+        iconBg={accentColor}
+        label="Role"
+        value={user?.role ?? ""}
+        showChevron={false}
+      />
+      <SettingRow
+        icon="text-outline"
+        label="Bio"
+        value={user?.bio ?? "Not set"}
+        onPress={() => handleEdit("bio")}
+      />
+
+      {/* Preferences Section */}
+      <SectionHeader title="Preferences" />
+      <SettingRow
+        icon="notifications-outline"
+        label="Notifications"
+        trailing={
+          <View
+            className="h-5 w-9 items-end justify-center rounded-full px-0.5"
+            style={{ backgroundColor: "#1DB954" }}
+          >
+            <View className="h-4 w-4 rounded-full bg-white" />
+          </View>
+        }
+        showChevron={false}
+      />
+      <SettingRow
+        icon="moon-outline"
+        label="Dark Mode"
+        trailing={
+          <View
+            className="h-5 w-9 items-end justify-center rounded-full px-0.5"
+            style={{ backgroundColor: "#1DB954" }}
+          >
+            <View className="h-4 w-4 rounded-full bg-white" />
+          </View>
+        }
+        showChevron={false}
+      />
+      <SettingRow
+        icon="cellular-outline"
+        label="Streaming Quality"
+        value="High"
+        onPress={() => Alert.alert("Quality", "High quality streaming is enabled.")}
+      />
 
       {/* About Section */}
-      <View className="mt-6 px-5">
-        <Text className="mb-1 text-xs font-bold uppercase tracking-widest text-[#727272]">
-          About
-        </Text>
-        <SettingRow icon="information-circle-outline" label="Version" value="1.0.0" />
-        <SettingRow
-          icon="document-text-outline"
-          label="Terms of Service"
-          showChevron
-          onPress={() => Linking.openURL("https://allears.app/terms")}
-        />
-        <SettingRow
-          icon="shield-checkmark-outline"
-          label="Privacy Policy"
-          showChevron
-          onPress={() => Linking.openURL("https://allears.app/privacy")}
-        />
-      </View>
+      <SectionHeader title="About" />
+      <SettingRow
+        icon="information-circle-outline"
+        label="Version"
+        value="1.0.0"
+        showChevron={false}
+      />
+      <SettingRow
+        icon="document-text-outline"
+        label="Terms of Service"
+        onPress={() => Linking.openURL("https://allears.app/terms")}
+      />
+      <SettingRow
+        icon="shield-checkmark-outline"
+        label="Privacy Policy"
+        onPress={() => Linking.openURL("https://allears.app/privacy")}
+      />
+      <SettingRow
+        icon="star-outline"
+        label="Rate All-Ears"
+        onPress={() => Alert.alert("Thanks!", "We appreciate your support.")}
+      />
 
       {/* Sign Out */}
-      <View className="mt-8 px-5">
-        <SettingRow icon="log-out-outline" label="Sign Out" onPress={handleSignOut} danger />
-      </View>
+      <SectionHeader title="" />
+      <SettingRow
+        icon="log-out-outline"
+        label="Sign Out"
+        onPress={handleSignOut}
+        danger
+        showChevron={false}
+      />
 
-      <Text className="mt-8 text-center text-xs text-[#535353]">All-Ears v1.0.0</Text>
+      <Text className="mt-8 text-center text-xs text-[#535353]">
+        All-Ears v1.0.0 · Made with love
+      </Text>
+
+      {/* iOS-style Bottom Sheet Edit Modal */}
+      <Modal
+        visible={editField !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setEditField(null)}
+      >
+        <Pressable
+          className="flex-1 justify-end"
+          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          onPress={() => setEditField(null)}
+        >
+          <Pressable
+            className="rounded-t-3xl bg-[#1E1E1E] px-6 pb-10 pt-4"
+            onPress={() => {}}
+          >
+            {/* Drag indicator */}
+            <View className="mb-5 self-center">
+              <View
+                className="h-1 w-10 rounded-full"
+                style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+              />
+            </View>
+
+            <Text className="text-xl font-extrabold text-white">
+              Edit {editField === "name" ? "Display Name" : "Bio"}
+            </Text>
+            <Text className="mt-1 text-sm text-[#727272]">
+              {editField === "name"
+                ? "This is how others will see you"
+                : "Tell us about yourself"}
+            </Text>
+
+            <TextInput
+              value={editValue}
+              onChangeText={setEditValue}
+              placeholder={editField === "name" ? "Your name" : "Write something about yourself..."}
+              placeholderTextColor="#535353"
+              autoFocus
+              multiline={editField === "bio"}
+              numberOfLines={editField === "bio" ? 4 : 1}
+              maxLength={editField === "name" ? 50 : 200}
+              className="mt-5 rounded-2xl px-5 py-4 text-base text-white"
+              style={{
+                backgroundColor: "rgba(255,255,255,0.06)",
+                borderWidth: 1,
+                borderColor: editValue.trim()
+                  ? accentColor + "66"
+                  : "rgba(255,255,255,0.08)",
+                minHeight: editField === "bio" ? 100 : undefined,
+                textAlignVertical: editField === "bio" ? "top" : "center",
+              }}
+            />
+
+            {/* Character count */}
+            <Text className="mt-2 text-right text-xs text-[#535353]">
+              {editValue.length}/{editField === "name" ? 50 : 200}
+            </Text>
+
+            <View className="mt-4 flex-row justify-end gap-3">
+              <Pressable
+                onPress={() => setEditField(null)}
+                className="rounded-full px-6 py-3"
+                style={{ backgroundColor: "rgba(255,255,255,0.06)" }}
+              >
+                <Text className="text-sm font-semibold text-white">Cancel</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSave}
+                disabled={saving || (editField === "name" && !editValue.trim())}
+                className="rounded-full px-6 py-3"
+                style={{
+                  backgroundColor:
+                    saving || (editField === "name" && !editValue.trim())
+                      ? "#535353"
+                      : accentColor,
+                  shadowColor: accentColor,
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.3,
+                  shadowRadius: 6,
+                  elevation: 4,
+                }}
+              >
+                <Text className="text-sm font-bold text-black">
+                  {saving ? "Saving..." : "Save"}
+                </Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }

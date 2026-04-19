@@ -14,6 +14,7 @@ export default function Index() {
   }
 
   if (!firebaseUser) return <Redirect href="/(auth)/sign-in" />;
+  if (user?.banned) return <Redirect href="/banned" />;
   if (!user?.role) return <Redirect href="/(auth)/role-select" />;
 
   const routes: Record<string, Href> = {
