@@ -8,6 +8,7 @@ import {
 import type { Song, User } from "@/types";
 import { GENRES } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -91,14 +92,23 @@ export default function Search() {
   return (
     <View className="flex-1 bg-[#121212]">
       {/* Header */}
-      <View className="px-5 pt-14 pb-3">
-        <Text className="text-2xl font-bold text-white">Search</Text>
-        <View className="mt-3 flex-row items-center rounded-lg bg-white px-3 py-2.5">
-          <Ionicons name="search" size={20} color="#121212" />
+      <View className="px-5 pt-14 pb-4">
+        <Text className="text-3xl font-extrabold text-white">Search</Text>
+        <View
+          className="mt-4 flex-row items-center rounded-xl bg-[#2A2A2A] px-4 py-3"
+          style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.2,
+            shadowRadius: 4,
+            elevation: 3,
+          }}
+        >
+          <Ionicons name="search" size={20} color="#B3B3B3" />
           <TextInput
-            className="ml-2 flex-1 text-base text-[#121212]"
+            className="ml-3 flex-1 text-base text-white"
             placeholder="Songs, artists, or genres"
-            placeholderTextColor="#757575"
+            placeholderTextColor="#727272"
             value={query}
             onChangeText={onChangeText}
             returnKeyType="search"
@@ -106,7 +116,7 @@ export default function Search() {
           />
           {query.length > 0 && (
             <Pressable onPress={() => { setQuery(""); doSearch(""); }}>
-              <Ionicons name="close-circle" size={20} color="#757575" />
+              <Ionicons name="close-circle" size={20} color="#727272" />
             </Pressable>
           )}
         </View>
@@ -118,6 +128,7 @@ export default function Search() {
 
       {showResults ? (
         <FlatList
+          key="search-results"
           data={songResults}
           keyExtractor={(item) => item.id}
           contentContainerStyle={{ paddingBottom: 140, paddingHorizontal: 12 }}
@@ -125,27 +136,28 @@ export default function Search() {
             <>
               {artistResults.length > 0 && (
                 <View className="mb-4 px-2">
-                  <Text className="mb-2 text-lg font-bold text-white">Artists</Text>
+                  <Text className="mb-2 text-xl font-extrabold text-white">Artists</Text>
                   {artistResults.map((a) => (
                     <Pressable
                       key={a.id}
                       onPress={() =>
                         router.push(`/(listener)/artist/${a.id}` as any)
                       }
-                      className="mb-2 flex-row items-center rounded-lg py-2"
+                      className="mb-2 flex-row items-center rounded-xl py-2.5"
                     >
                       {a.photoUrl ? (
                         <Image
                           source={{ uri: a.photoUrl }}
-                          className="h-12 w-12 rounded-full"
+                          className="h-14 w-14 rounded-full"
+                          style={{ borderWidth: 2, borderColor: "rgba(255,255,255,0.1)" }}
                         />
                       ) : (
-                        <View className="h-12 w-12 items-center justify-center rounded-full bg-[#282828]">
-                          <Ionicons name="person" size={20} color="#535353" />
+                        <View className="h-14 w-14 items-center justify-center rounded-full bg-[#282828]">
+                          <Ionicons name="person" size={22} color="#535353" />
                         </View>
                       )}
                       <View className="ml-3">
-                        <Text className="text-[15px] font-medium text-white">
+                        <Text className="text-[15px] font-bold text-white">
                           {a.name}
                         </Text>
                         <Text className="text-[13px] text-[#B3B3B3]">Artist</Text>
@@ -155,7 +167,7 @@ export default function Search() {
                 </View>
               )}
               {songResults.length > 0 && (
-                <Text className="mb-1 px-2 text-lg font-bold text-white">
+                <Text className="mb-1 px-2 text-xl font-extrabold text-white">
                   Songs
                 </Text>
               )}
@@ -181,12 +193,13 @@ export default function Search() {
         />
       ) : (
         <FlatList
+          key="genre-grid"
           data={GENRES}
           keyExtractor={(item) => item}
           numColumns={2}
           contentContainerStyle={{ paddingBottom: 140, paddingHorizontal: 12 }}
           ListHeaderComponent={
-            <Text className="mb-3 px-2 text-lg font-bold text-white">
+            <Text className="mb-3 px-2 text-xl font-extrabold text-white">
               Browse All
             </Text>
           }
@@ -196,13 +209,28 @@ export default function Search() {
                 setQuery(item);
                 doSearch(item);
               }}
-              className="m-1.5 flex-1 overflow-hidden rounded-lg p-4"
+              className="m-1.5 flex-1 overflow-hidden rounded-2xl"
               style={{
-                backgroundColor: GENRE_COLORS[index % GENRE_COLORS.length],
-                minHeight: 100,
+                minHeight: 110,
+                shadowColor: GENRE_COLORS[index % GENRE_COLORS.length],
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.3,
+                shadowRadius: 8,
+                elevation: 5,
               }}
             >
-              <Text className="text-base font-bold text-white">{item}</Text>
+              <LinearGradient
+                colors={[
+                  GENRE_COLORS[index % GENRE_COLORS.length],
+                  GENRE_COLORS[index % GENRE_COLORS.length] + "88",
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                className="flex-1 justify-end p-4"
+                style={{ minHeight: 110 }}
+              >
+                <Text className="text-base font-extrabold text-white">{item}</Text>
+              </LinearGradient>
             </Pressable>
           )}
         />

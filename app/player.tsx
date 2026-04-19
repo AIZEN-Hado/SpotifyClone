@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { usePlayer } from "@/contexts/player-context";
 import { getUserFavorites, toggleFavorite } from "@/lib/firestore";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import Slider from "@react-native-community/slider";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -64,23 +65,30 @@ export default function FullPlayer() {
     ]);
   };
 
+  useEffect(() => {
+    if (!currentSong) router.back();
+  }, [currentSong]);
+
   if (!currentSong) {
-    router.back();
     return null;
   }
 
   return (
-    <View className="flex-1 bg-[#121212] px-6 pt-14">
+    <LinearGradient
+      colors={["#2a1a3a", "#1a1a2e", "#121212"]}
+      locations={[0, 0.4, 1]}
+      className="flex-1 px-6 pt-14"
+    >
       {/* Header */}
       <View className="flex-row items-center justify-between">
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="chevron-down" size={28} color="#FFFFFF" />
         </Pressable>
         <View className="flex-1 items-center">
-          <Text className="text-xs font-semibold uppercase tracking-widest text-[#B3B3B3]">
+          <Text className="text-[10px] font-bold uppercase tracking-[3px] text-[#B3B3B3]">
             Playing from
           </Text>
-          <Text className="text-xs font-bold text-white" numberOfLines={1}>
+          <Text className="mt-0.5 text-xs font-bold text-white" numberOfLines={1}>
             {queue.length > 0
               ? `Queue · ${queueIndex + 1} of ${queue.length}`
               : "Now Playing"}
@@ -92,41 +100,56 @@ export default function FullPlayer() {
       </View>
 
       {/* Cover Art */}
-      <View className="mt-8 items-center">
+      <View className="mt-10 items-center">
         {currentSong.coverUrl ? (
           <Image
             source={{ uri: currentSong.coverUrl }}
-            className="h-80 w-80 rounded-lg"
-            style={{ shadowColor: "#000", shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.5, shadowRadius: 16 }}
+            className="h-80 w-80 rounded-2xl"
+            style={{
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 12 },
+              shadowOpacity: 0.6,
+              shadowRadius: 20,
+              elevation: 20,
+            }}
           />
         ) : (
-          <View className="h-80 w-80 items-center justify-center rounded-lg bg-[#282828]">
+          <View
+            className="h-80 w-80 items-center justify-center rounded-2xl bg-[#282828]"
+            style={{
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 12 },
+              shadowOpacity: 0.6,
+              shadowRadius: 20,
+              elevation: 20,
+            }}
+          >
             <Ionicons name="musical-note" size={80} color="#535353" />
           </View>
         )}
       </View>
 
       {/* Song Info */}
-      <View className="mt-8 flex-row items-center">
+      <View className="mt-10 flex-row items-center">
         <View className="flex-1">
-          <Text className="text-xl font-bold text-white" numberOfLines={1}>
+          <Text className="text-2xl font-extrabold text-white" numberOfLines={1}>
             {currentSong.title}
           </Text>
-          <Text className="mt-1 text-base text-[#B3B3B3]" numberOfLines={1}>
+          <Text className="mt-1 text-base font-medium text-[#B3B3B3]" numberOfLines={1}>
             {currentSong.artistName}
           </Text>
         </View>
         <Pressable onPress={handleFavorite} hitSlop={10}>
           <Ionicons
             name={isFav ? "heart" : "heart-outline"}
-            size={24}
+            size={26}
             color={isFav ? "#1DB954" : "#B3B3B3"}
           />
         </Pressable>
       </View>
 
       {/* Progress Slider */}
-      <View className="mt-6">
+      <View className="mt-8">
         <Slider
           style={{ width: "100%", height: 20 }}
           minimumValue={0}
@@ -134,21 +157,21 @@ export default function FullPlayer() {
           value={position}
           onSlidingComplete={(val) => seekTo(val)}
           minimumTrackTintColor="#1DB954"
-          maximumTrackTintColor="#535353"
+          maximumTrackTintColor="rgba(255,255,255,0.15)"
           thumbTintColor="#FFFFFF"
         />
         <View className="mt-1 flex-row justify-between">
-          <Text className="text-xs text-[#B3B3B3]">
+          <Text className="text-[11px] font-medium text-[#B3B3B3]">
             {formatTime(position)}
           </Text>
-          <Text className="text-xs text-[#B3B3B3]">
+          <Text className="text-[11px] font-medium text-[#B3B3B3]">
             {formatTime(duration)}
           </Text>
         </View>
       </View>
 
       {/* Controls */}
-      <View className="mt-4 flex-row items-center justify-between">
+      <View className="mt-4 flex-row items-center justify-between px-2">
         <Pressable onPress={toggleShuffle} hitSlop={12}>
           <Ionicons
             name="shuffle"
@@ -158,23 +181,30 @@ export default function FullPlayer() {
         </Pressable>
 
         <Pressable onPress={previous} hitSlop={12}>
-          <Ionicons name="play-skip-back" size={32} color="#FFFFFF" />
+          <Ionicons name="play-skip-back" size={34} color="#FFFFFF" />
         </Pressable>
 
         <Pressable
           onPress={isPlaying ? pause : resume}
-          className="h-16 w-16 items-center justify-center rounded-full bg-white"
+          className="h-[68px] w-[68px] items-center justify-center rounded-full bg-white"
+          style={{
+            shadowColor: "#fff",
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.15,
+            shadowRadius: 12,
+            elevation: 8,
+          }}
         >
           <Ionicons
             name={isPlaying ? "pause" : "play"}
-            size={30}
+            size={32}
             color="#000000"
             style={!isPlaying ? { marginLeft: 3 } : undefined}
           />
         </Pressable>
 
         <Pressable onPress={next} hitSlop={12}>
-          <Ionicons name="play-skip-forward" size={32} color="#FFFFFF" />
+          <Ionicons name="play-skip-forward" size={34} color="#FFFFFF" />
         </Pressable>
 
         <Pressable onPress={toggleRepeat} hitSlop={12}>
@@ -200,6 +230,6 @@ export default function FullPlayer() {
           onClose={() => setShowPlaylistModal(false)}
         />
       )}
-    </View>
+    </LinearGradient>
   );
 }

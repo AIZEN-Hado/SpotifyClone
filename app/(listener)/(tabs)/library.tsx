@@ -15,11 +15,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
     FlatList,
+    Modal,
     Pressable,
     RefreshControl,
     ScrollView,
     Text,
-    View
+    TextInput,
+    View,
 } from "react-native";
 
 type Tab = "playlists" | "liked" | "recent";

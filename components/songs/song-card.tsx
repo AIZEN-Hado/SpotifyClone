@@ -65,22 +65,23 @@ export function SongCard({ song, songs, isFavorite = false, onFavoriteToggle }: 
     <Pressable
       onPress={handlePress}
       onLongPress={handleLongPress}
-      className="flex-row items-center rounded-lg py-2"
+      className="flex-row items-center rounded-xl px-2 py-2.5"
+      style={isActive ? { backgroundColor: "rgba(29, 185, 84, 0.08)" } : undefined}
     >
       {song.coverUrl ? (
         <Image
           source={{ uri: song.coverUrl }}
-          className="h-12 w-12 rounded"
+          className="h-12 w-12 rounded-lg"
         />
       ) : (
-        <View className="h-12 w-12 items-center justify-center rounded bg-[#282828]">
+        <View className="h-12 w-12 items-center justify-center rounded-lg bg-[#282828]">
           <Ionicons name="musical-note" size={20} color="#535353" />
         </View>
       )}
 
       <View className="ml-3 flex-1">
         <Text
-          className={`text-[15px] font-medium ${isActive ? "text-[#1DB954]" : "text-white"}`}
+          className={`text-[15px] font-semibold ${isActive ? "text-[#1DB954]" : "text-white"}`}
           numberOfLines={1}
         >
           {song.title}
@@ -101,12 +102,14 @@ export function SongCard({ song, songs, isFavorite = false, onFavoriteToggle }: 
       </View>
 
       {isActive && (
-        <Ionicons
-          name={isPlaying ? "volume-high" : "play"}
-          size={16}
-          color="#1DB954"
-          style={{ marginRight: 12 }}
-        />
+        <View className="mr-3 h-6 w-6 items-center justify-center rounded-full bg-[#1DB954]">
+          <Ionicons
+            name={isPlaying ? "pause" : "play"}
+            size={12}
+            color="#000"
+            style={!isPlaying ? { marginLeft: 1 } : undefined}
+          />
+        </View>
       )}
 
       <Pressable onPress={handleFavorite} hitSlop={10}>

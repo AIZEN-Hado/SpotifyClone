@@ -115,8 +115,18 @@ export function ProfileView() {
           About
         </Text>
         <SettingRow icon="information-circle-outline" label="Version" value="1.0.0" />
-        <SettingRow icon="document-text-outline" label="Terms of Service" showChevron />
-        <SettingRow icon="shield-checkmark-outline" label="Privacy Policy" showChevron />
+        <SettingRow
+          icon="document-text-outline"
+          label="Terms of Service"
+          showChevron
+          onPress={() => Linking.openURL("https://allears.app/terms")}
+        />
+        <SettingRow
+          icon="shield-checkmark-outline"
+          label="Privacy Policy"
+          showChevron
+          onPress={() => Linking.openURL("https://allears.app/privacy")}
+        />
       </View>
 
       {/* Sign Out */}

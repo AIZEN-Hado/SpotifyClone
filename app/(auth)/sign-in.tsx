@@ -1,6 +1,9 @@
+import { useAuth } from "@/contexts/auth-context";
 import { signInWithGoogle } from "@/lib/auth";
 import { Ionicons } from "@expo/vector-icons";
 import { statusCodes } from "@react-native-google-signin/google-signin";
+import { LinearGradient } from "expo-linear-gradient";
+import { Redirect } from "expo-router";
 import { useState } from "react";
 import {
     ActivityIndicator,
@@ -11,7 +14,21 @@ import {
 } from "react-native";
 
 export default function SignIn() {
+  const { firebaseUser, user } = useAuth();
   const [loading, setLoading] = useState(false);
+
+  // Once auth state updates after sign-in, redirect back to the auth gate
+  if (firebaseUser && user?.role) {
+    const routes: Record<string, string> = {
+      admin: "/(admin)/(tabs)",
+      artist: "/(artist)/(tabs)",
+      listener: "/(listener)/(tabs)",
+    };
+    return <Redirect href={(routes[user.role] ?? routes.listener) as any} />;
+  }
+  if (firebaseUser && !user?.role) {
+    return <Redirect href="/(auth)/role-select" />;
+  }
 
   const handleSignIn = async () => {
     try {
@@ -27,17 +44,30 @@ export default function SignIn() {
   };
 
   return (
-    <View className="flex-1 bg-[#121212]">
+    <LinearGradient
+      colors={["#1DB954", "#191414", "#121212"]}
+      locations={[0, 0.5, 1]}
+      className="flex-1"
+    >
       {/* Branding */}
       <View className="flex-1 items-center justify-center px-10">
         <View
-          className="h-20 w-20 items-center justify-center rounded-full"
-          style={{ backgroundColor: "rgba(29,185,84,0.15)" }}
+          className="h-28 w-28 items-center justify-center rounded-full"
+          style={{
+            backgroundColor: "rgba(29,185,84,0.2)",
+            shadowColor: "#1DB954",
+            shadowOffset: { width: 0, height: 0 },
+            shadowOpacity: 0.5,
+            shadowRadius: 30,
+            elevation: 20,
+          }}
         >
-          <Ionicons name="headset" size={44} color="#1DB954" />
+          <Ionicons name="headset" size={56} color="#1DB954" />
         </View>
-        <Text className="mt-6 text-4xl font-bold text-white">All-Ears</Text>
-        <Text className="mt-3 text-center text-base leading-6 text-[#B3B3B3]">
+        <Text className="mt-8 text-5xl font-extrabold text-white">
+          All-Ears
+        </Text>
+        <Text className="mt-4 text-center text-lg leading-7 text-[#B3B3B3]">
           Millions of songs.{"\n"}Free on All-Ears.
         </Text>
       </View>
@@ -47,7 +77,15 @@ export default function SignIn() {
         <Pressable
           onPress={handleSignIn}
           disabled={loading}
-          className="w-full flex-row items-center justify-center rounded-full bg-[#1DB954] py-4"
+          className="w-full flex-row items-center justify-center rounded-full py-4"
+          style={{
+            backgroundColor: "#1DB954",
+            shadowColor: "#1DB954",
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.4,
+            shadowRadius: 12,
+            elevation: 8,
+          }}
         >
           {loading ? (
             <ActivityIndicator color="#000" />
@@ -66,6 +104,6 @@ export default function SignIn() {
           Privacy Policy.
         </Text>
       </View>
-    </View>
+    </LinearGradient>
   );
 }

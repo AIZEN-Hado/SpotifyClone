@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { createUser } from "@/lib/auth";
 import type { Role } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { Redirect } from "expo-router";
 import { useState } from "react";
 import {
     ActivityIndicator,
@@ -29,9 +30,19 @@ const ROLE_META: Record<
 };
 
 export default function RoleSelect() {
-  const { firebaseUser, refreshUser } = useAuth();
+  const { firebaseUser, user, refreshUser } = useAuth();
   const [loading, setLoading] = useState(false);
   const [selected, setSelected] = useState<Role | null>(null);
+
+  // Redirect once user has a role after selection
+  if (user?.role) {
+    const routes: Record<string, string> = {
+      admin: "/(admin)/(tabs)",
+      artist: "/(artist)/(tabs)",
+      listener: "/(listener)/(tabs)",
+    };
+    return <Redirect href={(routes[user.role] ?? routes.listener) as any} />;
+  }
 
   const handleSelect = async (role: Role) => {
     if (!firebaseUser) return;

@@ -9,6 +9,7 @@ import {
 } from "@/lib/firestore";
 import type { Song, User } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -101,60 +102,91 @@ export default function ArtistProfile() {
         contentContainerStyle={{ paddingBottom: 140 }}
         ListHeaderComponent={
           <>
-            {/* Header with back button */}
-            <View className="px-4 pt-12">
-              <Pressable onPress={() => router.back()} hitSlop={12}>
-                <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-              </Pressable>
-            </View>
+            {/* Header with gradient */}
+            <LinearGradient
+              colors={["#1a3a2a", "#162218", "#121212"]}
+              locations={[0, 0.5, 1]}
+            >
+              <View className="px-4 pt-12">
+                <Pressable onPress={() => router.back()} hitSlop={12}>
+                  <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+                </Pressable>
+              </View>
 
-            {/* Artist info */}
-            <View className="items-center px-5 pt-4 pb-6">
-              {artist.photoUrl ? (
-                <Image
-                  source={{ uri: artist.photoUrl }}
-                  className="h-40 w-40 rounded-full"
-                />
-              ) : (
-                <View className="h-40 w-40 items-center justify-center rounded-full bg-[#282828]">
-                  <Ionicons name="person" size={60} color="#535353" />
-                </View>
-              )}
-              <Text className="mt-4 text-2xl font-bold text-white">
-                {artist.name}
-              </Text>
-              <Text className="mt-1 text-sm text-[#B3B3B3]">
-                {artist.followerCount ?? 0} followers · {songs.length} songs
-              </Text>
-              {artist.bio ? (
-                <Text className="mt-2 text-center text-sm text-[#B3B3B3]">
-                  {artist.bio}
-                </Text>
-              ) : null}
-
-              {/* Follow button */}
-              {user?.id !== id && (
-                <Pressable
-                  onPress={handleToggleFollow}
-                  className={`mt-4 rounded-full border px-8 py-2 ${
-                    following
-                      ? "border-[#B3B3B3] bg-transparent"
-                      : "border-[#1DB954] bg-[#1DB954]"
-                  }`}
-                >
-                  <Text
-                    className={`text-sm font-bold ${
-                      following ? "text-white" : "text-black"
-                    }`}
+              {/* Artist info */}
+              <View className="items-center px-5 pt-6 pb-8">
+                {artist.photoUrl ? (
+                  <Image
+                    source={{ uri: artist.photoUrl }}
+                    className="h-44 w-44 rounded-full"
+                    style={{
+                      borderWidth: 3,
+                      borderColor: "rgba(29, 185, 84, 0.3)",
+                      shadowColor: "#1DB954",
+                      shadowOffset: { width: 0, height: 4 },
+                      shadowOpacity: 0.3,
+                      shadowRadius: 12,
+                      elevation: 10,
+                    }}
+                  />
+                ) : (
+                  <View
+                    className="h-44 w-44 items-center justify-center rounded-full bg-[#282828]"
+                    style={{
+                      borderWidth: 3,
+                      borderColor: "rgba(29, 185, 84, 0.3)",
+                    }}
                   >
-                    {following ? "Following" : "Follow"}
+                    <Ionicons name="person" size={60} color="#535353" />
+                  </View>
+                )}
+                <Text className="mt-5 text-3xl font-extrabold text-white">
+                  {artist.name}
+                </Text>
+                <Text className="mt-1 text-sm font-medium text-[#B3B3B3]">
+                  {artist.followerCount ?? 0} followers · {songs.length} songs
+                </Text>
+                {artist.bio ? (
+                  <Text className="mt-3 text-center text-sm leading-5 text-[#B3B3B3]">
+                    {artist.bio}
+                  </Text>
+                ) : null}
+
+                {/* Follow button */}
+                {user?.id !== id && (
+                  <Pressable
+                    onPress={handleToggleFollow}
+                    className={`mt-5 rounded-full px-10 py-2.5 ${
+                      following
+                        ? "border border-[#B3B3B3] bg-transparent"
+                        : "bg-[#1DB954]"
+                    }`}
+                    style={
+                      !following
+                        ? {
+                            shadowColor: "#1DB954",
+                            shadowOffset: { width: 0, height: 2 },
+                            shadowOpacity: 0.4,
+                            shadowRadius: 8,
+                            elevation: 5,
+                          }
+                        : undefined
+                    }
+                  >
+                    <Text
+                      className={`text-sm font-bold ${
+                        following ? "text-white" : "text-black"
+                      }`}
+                    >
+                      {following ? "Following" : "Follow"}
                   </Text>
                 </Pressable>
               )}
             </View>
+            </LinearGradient>
 
             {songs.length > 0 && (
-              <Text className="mb-2 px-5 text-lg font-bold text-white">
+              <Text className="mb-2 px-5 text-xl font-extrabold text-white">
                 Popular
               </Text>
             )}

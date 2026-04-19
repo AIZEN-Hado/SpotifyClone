@@ -10,6 +10,7 @@ import {
 } from "@/lib/firestore";
 import type { Song } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
@@ -54,18 +55,32 @@ function HorizontalSongRow({
             className="mr-3"
             style={{ width: 150 }}
           >
-            {song.coverUrl ? (
-              <Image
-                source={{ uri: song.coverUrl }}
-                className="h-[150px] w-[150px] rounded-lg"
-              />
-            ) : (
-              <View className="h-[150px] w-[150px] items-center justify-center rounded-lg bg-[#282828]">
-                <Ionicons name="musical-note" size={40} color="#535353" />
-              </View>
-            )}
+            <View style={{
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 6,
+            }}>
+              {song.coverUrl ? (
+                <Image
+                  source={{ uri: song.coverUrl }}
+                  className="h-[150px] w-[150px] rounded-xl"
+                />
+              ) : (
+                <View className="h-[150px] w-[150px] items-center justify-center rounded-xl bg-[#282828]">
+                  <Ionicons name="musical-note" size={40} color="#535353" />
+                </View>
+              )}
+              {isActive && (
+                <View className="absolute bottom-2 right-2 h-7 w-7 items-center justify-center rounded-full bg-[#1DB954]"
+                  style={{ shadowColor: "#1DB954", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.5, shadowRadius: 4, elevation: 4 }}>
+                  <Ionicons name={isPlaying ? "pause" : "play"} size={14} color="#000" style={!isPlaying ? { marginLeft: 1 } : undefined} />
+                </View>
+              )}
+            </View>
             <Text
-              className={`mt-2 text-sm font-medium ${isActive ? "text-[#1DB954]" : "text-white"}`}
+              className={`mt-2 text-sm font-semibold ${isActive ? "text-[#1DB954]" : "text-white"}`}
               numberOfLines={1}
             >
               {song.title}
@@ -156,36 +171,44 @@ export default function Home() {
         }
         ListHeaderComponent={
           <View>
-            {/* Greeting header */}
-            <View className="px-5 pb-4 pt-14">
+            {/* Greeting header with gradient */}
+            <LinearGradient
+              colors={["#1a3a2a", "#121212"]}
+              locations={[0, 1]}
+              className="px-5 pb-6 pt-14"
+            >
               <View className="flex-row items-center justify-between">
                 <View>
                   <Text className="text-sm font-medium text-[#B3B3B3]">
                     {getGreeting()}
                   </Text>
-                  <Text className="text-2xl font-bold text-white">
+                  <Text className="mt-1 text-3xl font-extrabold text-white">
                     {user?.name?.split(" ")[0] ?? "there"}
                   </Text>
                 </View>
                 {user?.photoUrl ? (
                   <Image
                     source={{ uri: user.photoUrl }}
-                    className="h-9 w-9 rounded-full"
+                    className="h-10 w-10 rounded-full"
+                    style={{ borderWidth: 2, borderColor: "#1DB954" }}
                   />
                 ) : (
-                  <View className="h-9 w-9 items-center justify-center rounded-full bg-[#535353]">
-                    <Ionicons name="person" size={16} color="#B3B3B3" />
+                  <View className="h-10 w-10 items-center justify-center rounded-full bg-[#535353]">
+                    <Ionicons name="person" size={18} color="#B3B3B3" />
                   </View>
                 )}
               </View>
-            </View>
+            </LinearGradient>
 
             {/* Recently Played */}
             {recentSongs.length > 0 && (
               <View className="mb-6">
-                <Text className="mb-3 px-5 text-lg font-bold text-white">
+              <View className="mb-4 flex-row items-center justify-between px-5">
+                <Text className="text-xl font-extrabold text-white">
                   Recently Played
                 </Text>
+                <Ionicons name="chevron-forward" size={20} color="#B3B3B3" />
+              </View>
                 <HorizontalSongRow
                   songs={recentSongs.slice(0, 10)}
                   allSongs={recentSongs}
@@ -198,9 +221,12 @@ export default function Home() {
             {/* New Releases */}
             {newReleases.length > 0 && (
               <View className="mb-6">
-                <Text className="mb-3 px-5 text-lg font-bold text-white">
+              <View className="mb-4 flex-row items-center justify-between px-5">
+                <Text className="text-xl font-extrabold text-white">
                   New Releases
                 </Text>
+                <Ionicons name="chevron-forward" size={20} color="#B3B3B3" />
+              </View>
                 <HorizontalSongRow
                   songs={newReleases}
                   allSongs={newReleases}
@@ -213,9 +239,12 @@ export default function Home() {
             {/* Trending */}
             {trending.length > 0 && (
               <View className="mb-6">
-                <Text className="mb-3 px-5 text-lg font-bold text-white">
+              <View className="mb-4 flex-row items-center justify-between px-5">
+                <Text className="text-xl font-extrabold text-white">
                   Trending
                 </Text>
+                <Ionicons name="chevron-forward" size={20} color="#B3B3B3" />
+              </View>
                 <HorizontalSongRow
                   songs={trending}
                   allSongs={trending}
@@ -227,7 +256,7 @@ export default function Home() {
 
             {/* All Songs section header */}
             {songs.length > 0 && (
-              <Text className="mb-2 px-5 text-lg font-bold text-white">
+              <Text className="mb-2 px-5 text-xl font-extrabold text-white">
                 All Songs
               </Text>
             )}
