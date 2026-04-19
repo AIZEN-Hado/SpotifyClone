@@ -1,6 +1,6 @@
+import type { BottomTabBarButtonProps } from "@react-navigation/bottom-tabs";
 import { useRef } from "react";
 import { Animated, Pressable } from "react-native";
-import type { BottomTabBarButtonProps } from "@react-navigation/bottom-tabs";
 
 export function AnimatedTabButton(props: BottomTabBarButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
