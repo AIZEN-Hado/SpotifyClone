@@ -1,6 +1,5 @@
 import { usePlayer } from "@/contexts/player-context";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Image, Pressable, Text, View } from "react-native";
 
@@ -25,11 +24,7 @@ export function MiniPlayer() {
         elevation: 10,
       }}
     >
-      <LinearGradient
-        colors={["#3E2D1C", "#2A1F14"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-      >
+      <View style={{ backgroundColor: "#3E2D1C" }}>
         <View className="flex-row items-center px-3 py-2.5">
           {currentSong.coverUrl ? (
             <Image
@@ -85,7 +80,7 @@ export function MiniPlayer() {
             style={{ width: `${progress}%` }}
           />
         </View>
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 }

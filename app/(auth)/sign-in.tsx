@@ -2,7 +2,6 @@ import { useAuth } from "@/contexts/auth-context";
 import { signInWithGoogle } from "@/lib/auth";
 import { Ionicons } from "@expo/vector-icons";
 import { statusCodes } from "@react-native-google-signin/google-signin";
-import { LinearGradient } from "expo-linear-gradient";
 import { Redirect } from "expo-router";
 import { useState } from "react";
 import {
@@ -44,11 +43,7 @@ export default function SignIn() {
   };
 
   return (
-    <LinearGradient
-      colors={["#1DB954", "#191414", "#121212"]}
-      locations={[0, 0.5, 1]}
-      className="flex-1"
-    >
+    <View className="flex-1" style={{ backgroundColor: "#191414" }}>
       {/* Branding */}
       <View className="flex-1 items-center justify-center px-10">
         <View
@@ -104,6 +99,6 @@ export default function SignIn() {
           Privacy Policy.
         </Text>
       </View>
-    </LinearGradient>
+    </View>
   );
 }

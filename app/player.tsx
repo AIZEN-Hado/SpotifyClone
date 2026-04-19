@@ -3,7 +3,6 @@ import { useAuth } from "@/contexts/auth-context";
 import { usePlayer } from "@/contexts/player-context";
 import { getUserFavorites, toggleFavorite } from "@/lib/firestore";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import Slider from "@react-native-community/slider";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -74,11 +73,7 @@ export default function FullPlayer() {
   }
 
   return (
-    <LinearGradient
-      colors={["#2a1a3a", "#1a1a2e", "#121212"]}
-      locations={[0, 0.4, 1]}
-      className="flex-1 px-6 pt-14"
-    >
+    <View className="flex-1 px-6 pt-14" style={{ backgroundColor: "#1a1a2e" }}>
       {/* Header */}
       <View className="flex-row items-center justify-between">
         <Pressable onPress={() => router.back()} hitSlop={12}>
@@ -230,6 +225,6 @@ export default function FullPlayer() {
           onClose={() => setShowPlaylistModal(false)}
         />
       )}
-    </LinearGradient>
+    </View>
   );
 }

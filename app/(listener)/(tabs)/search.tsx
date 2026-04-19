@@ -8,7 +8,6 @@ import {
 import type { Song, User } from "@/types";
 import { GENRES } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -219,18 +218,15 @@ export default function Search() {
                 elevation: 5,
               }}
             >
-              <LinearGradient
-                colors={[
-                  GENRE_COLORS[index % GENRE_COLORS.length],
-                  GENRE_COLORS[index % GENRE_COLORS.length] + "88",
-                ]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+              <View
                 className="flex-1 justify-end p-4"
-                style={{ minHeight: 110 }}
+                style={{
+                  minHeight: 110,
+                  backgroundColor: GENRE_COLORS[index % GENRE_COLORS.length],
+                }}
               >
                 <Text className="text-base font-extrabold text-white">{item}</Text>
-              </LinearGradient>
+              </View>
             </Pressable>
           )}
         />

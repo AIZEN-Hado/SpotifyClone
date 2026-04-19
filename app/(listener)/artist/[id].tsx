@@ -9,7 +9,6 @@ import {
 } from "@/lib/firestore";
 import type { Song, User } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -103,10 +102,7 @@ export default function ArtistProfile() {
         ListHeaderComponent={
           <>
             {/* Header with gradient */}
-            <LinearGradient
-              colors={["#1a3a2a", "#162218", "#121212"]}
-              locations={[0, 0.5, 1]}
-            >
+            <View style={{ backgroundColor: "#1a3a2a" }}>
               <View className="px-4 pt-12">
                 <Pressable onPress={() => router.back()} hitSlop={12}>
                   <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
@@ -183,7 +179,7 @@ export default function ArtistProfile() {
                 </Pressable>
               )}
             </View>
-            </LinearGradient>
+            </View>
 
             {songs.length > 0 && (
               <Text className="mb-2 px-5 text-xl font-extrabold text-white">

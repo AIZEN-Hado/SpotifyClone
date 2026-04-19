@@ -10,7 +10,6 @@ import {
 } from "@/lib/firestore";
 import type { Song } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
@@ -172,10 +171,9 @@ export default function Home() {
         ListHeaderComponent={
           <View>
             {/* Greeting header with gradient */}
-            <LinearGradient
-              colors={["#1a3a2a", "#121212"]}
-              locations={[0, 1]}
+            <View
               className="px-5 pb-6 pt-14"
+              style={{ backgroundColor: "#1a3a2a" }}
             >
               <View className="flex-row items-center justify-between">
                 <View>
@@ -198,7 +196,7 @@ export default function Home() {
                   </View>
                 )}
               </View>
-            </LinearGradient>
+            </View>
 
             {/* Recently Played */}
             {recentSongs.length > 0 && (
