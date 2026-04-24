@@ -1,6 +1,7 @@
 import { incrementPlayCount, recordPlay } from "@/lib/firestore";
 import type { Song } from "@/types";
 import { Audio, AVPlaybackStatus } from "expo-av";
+import { useRouter } from "expo-router";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 
 type RepeatMode = "off" | "all" | "one";
@@ -64,6 +65,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [recentlyPlayed, setRecentlyPlayed] = useState<Song[]>([]);
   const userIdRef = useRef<string | null>(null);
   const hasRecordedRef = useRef(false);
+  const routerRef = useRef<ReturnType<typeof useRouter> | null>(null);
+
+  const router = useRouter();
+  routerRef.current = router;
 
   useEffect(() => {
     Audio.setAudioModeAsync({

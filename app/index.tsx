@@ -1,27 +1,42 @@
 import { useAuth } from "@/contexts/auth-context";
-import { Redirect, type Href } from "expo-router";
+import { useRouter, type Href } from "expo-router";
+import { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
+
+const routes: Record<string, Href> = {
+  admin: "/(admin)/(tabs)" as Href,
+  artist: "/(artist)/(tabs)" as Href,
+  listener: "/(listener)/(tabs)" as Href,
+};
 
 export default function Index() {
   const { firebaseUser, user, loading } = useAuth();
+  const router = useRouter();
+  const hasRedirected = useRef(false);
 
-  if (loading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-[#121212]">
-        <ActivityIndicator size="large" color="#1DB954" />
-      </View>
-    );
-  }
+  useEffect(() => {
+    if (loading || hasRedirected.current) return;
 
-  if (!firebaseUser) return <Redirect href="/(auth)/sign-in" />;
-  if (user?.banned) return <Redirect href="/banned" />;
-  if (!user?.role) return <Redirect href="/(auth)/role-select" />;
+    let target: Href | undefined;
+    if (!firebaseUser) {
+      target = "/(auth)/sign-in" as Href;
+    } else if (user?.banned) {
+      target = "/banned" as Href;
+    } else if (!user?.role) {
+      target = "/(auth)/role-select" as Href;
+    } else {
+      target = routes[user.role] ?? routes.listener;
+    }
 
-  const routes: Record<string, Href> = {
-    admin: "/(admin)/(tabs)" as Href,
-    artist: "/(artist)/(tabs)" as Href,
-    listener: "/(listener)/(tabs)" as Href,
-  };
+    if (target) {
+      hasRedirected.current = true;
+      router.replace(target);
+    }
+  }, [loading, firebaseUser, user, router]);
 
-  return <Redirect href={routes[user.role] ?? routes.listener} />;
+  return (
+    <View className="flex-1 items-center justify-center bg-[#121212]">
+      <ActivityIndicator size="large" color="#1DB954" />
+    </View>
+  );
 }

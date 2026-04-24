@@ -1,4 +1,5 @@
 import { useAuth } from "@/contexts/auth-context";
+import { useTheme } from "@/contexts/theme-context";
 import { signOut } from "@/lib/auth";
 import { updateUserProfile } from "@/lib/firestore";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,12 +8,15 @@ import {
     Alert,
     Animated,
     Image,
+    KeyboardAvoidingView,
     Linking,
     Modal,
+    Platform,
     Pressable,
     ScrollView,
     Text,
     TextInput,
+    TouchableWithoutFeedback,
     View,
 } from "react-native";
 
@@ -114,6 +118,7 @@ function SettingRow({
 
 export function ProfileView() {
   const { user, refreshUser } = useAuth();
+  const { isDark, toggleTheme, colors } = useTheme();
   const [editField, setEditField] = useState<"name" | "bio" | null>(null);
   const [editValue, setEditValue] = useState("");
   const [saving, setSaving] = useState(false);
@@ -171,13 +176,14 @@ export function ProfileView() {
 
   return (
     <ScrollView
-      className="flex-1 bg-[#121212]"
+      className="flex-1"
+      style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ paddingBottom: 140 }}
     >
       {/* iOS-style Profile Header */}
       <View
         className="items-center px-6 pb-8 pt-16"
-        style={{ backgroundColor: "rgba(30,30,30,0.8)" }}
+        style={{ backgroundColor: colors.surface + "CC" }}
       >
         {/* Avatar with accent ring */}
         <View
@@ -210,7 +216,7 @@ export function ProfileView() {
 
         {/* Name + edit button */}
         <View className="mt-4 flex-row items-center">
-          <Text className="text-2xl font-extrabold text-white">
+          <Text className="text-2xl font-extrabold" style={{ color: colors.text }}>
             {user?.name}
           </Text>
           <Pressable
@@ -222,7 +228,7 @@ export function ProfileView() {
           </Pressable>
         </View>
 
-        <Text className="mt-1 text-sm text-[#727272]">{user?.email}</Text>
+        <Text className="mt-1 text-sm" style={{ color: colors.textMuted }}>{user?.email}</Text>
 
         {/* Role badge */}
         <View className="mt-3 flex-row items-center rounded-full px-4 py-1.5"
@@ -298,10 +304,14 @@ export function ProfileView() {
       <SettingRow
         icon="moon-outline"
         label="Dark Mode"
+        onPress={toggleTheme}
         trailing={
           <View
-            className="h-5 w-9 items-end justify-center rounded-full px-0.5"
-            style={{ backgroundColor: "#1DB954" }}
+            className="h-5 w-9 justify-center rounded-full px-0.5"
+            style={{
+              backgroundColor: isDark ? "#1DB954" : "#535353",
+              alignItems: isDark ? "flex-end" : "flex-start",
+            }}
           >
             <View className="h-4 w-4 rounded-full bg-white" />
           </View>
@@ -360,27 +370,32 @@ export function ProfileView() {
         animationType="slide"
         onRequestClose={() => setEditField(null)}
       >
-        <Pressable
-          className="flex-1 justify-end"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-          onPress={() => setEditField(null)}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          className="flex-1"
         >
-          <Pressable
-            className="rounded-t-3xl bg-[#1E1E1E] px-6 pb-10 pt-4"
-            onPress={() => {}}
+          <TouchableWithoutFeedback onPress={() => setEditField(null)}>
+            <View
+              className="flex-1 justify-end"
+              style={{ backgroundColor: colors.overlay }}
+            />
+          </TouchableWithoutFeedback>
+          <View
+            className="rounded-t-3xl px-6 pb-10 pt-4"
+            style={{ backgroundColor: colors.surface }}
           >
             {/* Drag indicator */}
             <View className="mb-5 self-center">
               <View
                 className="h-1 w-10 rounded-full"
-                style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+                style={{ backgroundColor: colors.textMuted + "40" }}
               />
             </View>
 
-            <Text className="text-xl font-extrabold text-white">
+            <Text className="text-xl font-extrabold" style={{ color: colors.text }}>
               Edit {editField === "name" ? "Display Name" : "Bio"}
             </Text>
-            <Text className="mt-1 text-sm text-[#727272]">
+            <Text className="mt-1 text-sm" style={{ color: colors.textMuted }}>
               {editField === "name"
                 ? "This is how others will see you"
                 : "Tell us about yourself"}
@@ -390,25 +405,26 @@ export function ProfileView() {
               value={editValue}
               onChangeText={setEditValue}
               placeholder={editField === "name" ? "Your name" : "Write something about yourself..."}
-              placeholderTextColor="#535353"
+              placeholderTextColor={colors.textMuted}
               autoFocus
               multiline={editField === "bio"}
               numberOfLines={editField === "bio" ? 4 : 1}
               maxLength={editField === "name" ? 50 : 200}
-              className="mt-5 rounded-2xl px-5 py-4 text-base text-white"
+              className="mt-5 rounded-2xl px-5 py-4 text-base"
               style={{
-                backgroundColor: "rgba(255,255,255,0.06)",
+                color: colors.text,
+                backgroundColor: colors.card,
                 borderWidth: 1,
                 borderColor: editValue.trim()
                   ? accentColor + "66"
-                  : "rgba(255,255,255,0.08)",
+                  : colors.border + "40",
                 minHeight: editField === "bio" ? 100 : undefined,
                 textAlignVertical: editField === "bio" ? "top" : "center",
               }}
             />
 
             {/* Character count */}
-            <Text className="mt-2 text-right text-xs text-[#535353]">
+            <Text className="mt-2 text-right text-xs" style={{ color: colors.textMuted }}>
               {editValue.length}/{editField === "name" ? 50 : 200}
             </Text>
 
@@ -416,9 +432,9 @@ export function ProfileView() {
               <Pressable
                 onPress={() => setEditField(null)}
                 className="rounded-full px-6 py-3"
-                style={{ backgroundColor: "rgba(255,255,255,0.06)" }}
+                style={{ backgroundColor: colors.card }}
               >
-                <Text className="text-sm font-semibold text-white">Cancel</Text>
+                <Text className="text-sm font-semibold" style={{ color: colors.text }}>Cancel</Text>
               </Pressable>
               <Pressable
                 onPress={handleSave}
@@ -427,7 +443,7 @@ export function ProfileView() {
                 style={{
                   backgroundColor:
                     saving || (editField === "name" && !editValue.trim())
-                      ? "#535353"
+                      ? colors.textMuted
                       : accentColor,
                   shadowColor: accentColor,
                   shadowOffset: { width: 0, height: 2 },
@@ -441,8 +457,8 @@ export function ProfileView() {
                 </Text>
               </Pressable>
             </View>
-          </Pressable>
-        </Pressable>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </ScrollView>
   );

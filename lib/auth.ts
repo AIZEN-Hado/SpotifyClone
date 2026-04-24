@@ -19,7 +19,10 @@ export async function signInWithGoogle() {
 
 export async function getUser(uid: string): Promise<User | null> {
   const doc = await usersRef.doc(uid).get();
-  return doc.exists ? ({ id: doc.id, ...doc.data() } as User) : null;
+  if (!doc.exists) return null;
+  const data = doc.data() as any;
+  if (typeof data.role === "string") data.role = data.role.trim();
+  return { id: doc.id, ...data } as User;
 }
 
 export async function createUser(

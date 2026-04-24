@@ -151,16 +151,45 @@ export async function getStats(): Promise<{
   totalUsers: number;
   totalSongs: number;
   pendingSongs: number;
+  approvedSongs: number;
+  rejectedSongs: number;
+  totalArtists: number;
+  totalPlays: number;
 }> {
-  const [usersSnap, songsSnap, pendingSnap] = await Promise.all([
-    usersRef.count().get(),
-    songsRef.count().get(),
-    songsRef.where("status", "==", "pending").count().get(),
-  ]);
+  const withTimeout = <T>(p: Promise<T>, ms: number, label: string): Promise<T> =>
+    Promise.race([
+      p,
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error(`${label} timed out after ${ms}ms`)), ms)),
+    ]);
+
+  const db = firestore();
+  const usersSnap = await withTimeout(db.collection("users").get(), 10000, "users.get()");
+  const songsSnap = await withTimeout(db.collection("songs").get(), 10000, "songs.get()");
+
+  const users = usersSnap.docs.map((d) => d.data());
+  const songs = songsSnap.docs.map((d) => d.data() as Song);
+
+  let totalPlays = 0;
+  let pendingSongs = 0;
+  let approvedSongs = 0;
+  let rejectedSongs = 0;
+
+  for (const s of songs) {
+    if (s.status === "pending") pendingSongs++;
+    else if (s.status === "approved") {
+      approvedSongs++;
+      totalPlays += s.plays ?? 0;
+    } else if (s.status === "rejected") rejectedSongs++;
+  }
+
   return {
-    totalUsers: usersSnap.data().count,
-    totalSongs: songsSnap.data().count,
-    pendingSongs: pendingSnap.data().count,
+    totalUsers: users.length,
+    totalSongs: songs.length,
+    pendingSongs,
+    approvedSongs,
+    rejectedSongs,
+    totalArtists: users.filter((u: any) => (u.role ?? "").trim() === "artist").length,
+    totalPlays,
   };
 }
 
@@ -457,22 +486,4 @@ export async function getGenreDistribution(): Promise<
   return Object.entries(genres)
     .sort((a, b) => b[1] - a[1])
     .map(([label, value]) => ({ label, value }));
-}
-
-export async function updateSubscription(
-  userId: string,
-  tier: "free" | "premium",
-  expiresAt?: any
-): Promise<void> {
-  const data: any = { subscriptionTier: tier };
-  if (expiresAt) data.subscriptionExpiresAt = expiresAt;
-  await usersRef.doc(userId).update(data);
-}
-
-export async function getPremiumUserCount(): Promise<number> {
-  const snap = await usersRef
-    .where("subscriptionTier", "==", "premium")
-    .count()
-    .get();
-  return snap.data().count;
 }

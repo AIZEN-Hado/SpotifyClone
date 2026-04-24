@@ -40,6 +40,19 @@ export default function AdminLayout() {
             }}
           />
           <Tabs.Screen
+            name="analytics"
+            options={{
+              title: "Analytics",
+              tabBarIcon: ({ color, focused }) => (
+                <Ionicons
+                  name={focused ? "analytics" : "analytics-outline"}
+                  size={24}
+                  color={color}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
             name="songs"
             options={{
               title: "Songs",

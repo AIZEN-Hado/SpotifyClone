@@ -27,8 +27,6 @@ export const GENRES = [
 
 export type Genre = (typeof GENRES)[number];
 
-export type SubscriptionTier = "free" | "premium";
-
 export interface User {
   id: string;
   name: string;
@@ -39,8 +37,6 @@ export interface User {
   followerCount?: number;
   banned?: boolean;
   banReason?: string;
-  subscriptionTier?: SubscriptionTier;
-  subscriptionExpiresAt?: FirebaseFirestoreTypes.Timestamp;
   createdAt: FirebaseFirestoreTypes.Timestamp;
 }
 

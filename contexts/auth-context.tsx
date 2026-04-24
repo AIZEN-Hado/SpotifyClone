@@ -1,7 +1,7 @@
 import { getUser } from "@/lib/auth";
 import type { User } from "@/types";
 import auth, { FirebaseAuthTypes } from "@react-native-firebase/auth";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 interface AuthState {
   firebaseUser: FirebaseAuthTypes.User | null;
@@ -23,14 +23,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     if (firebaseUser) {
       try {
         const u = await getUser(firebaseUser.uid);
         setUser(u);
       } catch {}
     }
-  };
+  }, [firebaseUser]);
 
   useEffect(() => {
     const unsubscribe = auth().onAuthStateChanged(async (fbUser) => {
@@ -38,9 +38,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (fbUser) {
         try {
           const u = await getUser(fbUser.uid);
-          setUser(u);
+          setUser((prev) => {
+            if (
+              prev?.id === u?.id &&
+              prev?.role === u?.role &&
+              prev?.banned === u?.banned
+            ) {
+              return prev;
+            }
+            return u;
+          });
         } catch {
-          setUser(null);
+          // Don't clear user on a transient fetch failure — keep existing session
         }
       } else {
         setUser(null);
@@ -50,8 +59,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return unsubscribe;
   }, []);
 
+  const value = useMemo(
+    () => ({ firebaseUser, user, loading, refreshUser }),
+    [firebaseUser, user, loading, refreshUser]
+  );
+
   return (
-    <AuthContext.Provider value={{ firebaseUser, user, loading, refreshUser }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

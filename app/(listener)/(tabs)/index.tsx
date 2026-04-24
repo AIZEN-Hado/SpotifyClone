@@ -109,21 +109,28 @@ export default function Home() {
   const fetchData = useCallback(async () => {
     try {
       setError(false);
-      const [songList, favList, trendList, newList, recentList] =
+      const [songList, favList, trendList, newList] =
         await Promise.all([
           getApprovedSongs(),
           user ? getUserFavorites(user.id) : Promise.resolve([]),
           getTrendingSongs(10),
           getNewReleases(10),
-          user ? getRecentlyPlayed(user.id) : Promise.resolve([]),
         ]);
       setSongs(songList);
       setFavIds(new Set(favList.map((f) => f.songId)));
       setTrending(trendList);
       setNewReleases(newList);
-      setRecentSongs(recentList);
     } catch {
       setError(true);
+    }
+    // Isolated so a missing Firestore rule on playHistory never kills the main fetch
+    if (user) {
+      try {
+        const recentList = await getRecentlyPlayed(user.id);
+        setRecentSongs(recentList);
+      } catch {
+        // silently skip recently played if unavailable
+      }
     }
   }, [user]);
 
